@@ -731,3 +731,22 @@ html[data-theme="dark"] .sc-trial-note {
   color: #e0c88e;
   border-color: #6b5420;
 }
+
+/* —— 選科政策提醒 —— */
+.sc-remind-note {
+  margin: 12px auto 0;
+  max-width: 40rem;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #e8f1fb;
+  color: #1a3a5c;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  border: 1px solid #b7d0ea;
+  font-weight: 600;
+}
+html[data-theme="dark"] .sc-remind-note {
+  background: #152033;
+  color: #c5dbf0;
+  border-color: #2a4a6a;
+}
