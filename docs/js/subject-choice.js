@@ -8,8 +8,9 @@
   var BLOCK_META = {
     x1: { title: "X1 選修一", range: "1、4、7、10、13、16、19", firstRank: 1 },
     x2: { title: "X2 選修二", range: "2、5、8、11、14、17、20", firstRank: 2 },
-    x3: { title: "X3 選修三", range: "3、6、9、12、15、18、21", firstRank: 3 }
+    x3: { title: "X3 選修三", range: "3、6、9、12、15、18、21、22、23", firstRank: 3 }
   };
+  var RANK_MAX = 23;
   var MEDIUM_LABEL = { cmi: "中", emi: "英" };
 
   var root = null;
@@ -214,7 +215,12 @@
     return n;
   }
 
+  function rankMax() {
+    return subjects.length || RANK_MAX;
+  }
+
   function blockForRank(n) {
+    if (n === 22 || n === 23) return "x3";
     if (n % 3 === 1) return "x1";
     if (n % 3 === 2) return "x2";
     return "x3";
@@ -229,7 +235,7 @@
         issues.missing += 1;
         return;
       }
-      if (!Number.isFinite(n) || n < 1 || n > 21) {
+      if (!Number.isFinite(n) || n < 1 || n > rankMax()) {
         issues.invalid.push(s.code);
         return;
       }
@@ -245,21 +251,21 @@
     });
     issues.ok = issues.missing === 0 && issues.invalid.length === 0
       && Object.keys(issues.clash).length === 0 && issues.wrongBlock.length === 0
-      && subjects.length === 21;
+      && subjects.length === rankMax();
     return issues;
   }
 
   function validationMessage(issues) {
     if (!subjects.length) return "未能載入科目清單。";
-    if (issues.invalid.length) return "優次必須是 1 至 21 的整數。";
+    if (issues.invalid.length) return "優次必須是 1 至 23 的整數。";
     if (Object.keys(issues.clash).length) return "優次數字不可以重複。請檢查標示為重複的科目。";
     if (issues.wrongBlock && issues.wrongBlock.length) {
-      return "請按 X1→X2→X3→X1… 的次序填寫優次。X1 只可用 1、4、7、10、13、16、19；X2 只可用 2、5、8、11、14、17、20；X3 只可用 3、6、9、12、15、18、21。";
+      return "請按 X1→X2→X3→X1… 的次序填寫優次。X1 只可用 1、4、7、10、13、16、19；X2 只可用 2、5、8、11、14、17、20；X3 只可用 3、6、9、12、15、18、21、22、23。";
     }
-    if (issues.missing) return "尚有 " + issues.missing + " 科未填優次。請按 X1→X2→X3 循環為全部 21 科填上不重複的 1 至 21。";
+    if (issues.missing) return "尚有 " + issues.missing + " 科未填優次。請按 X1→X2→X3 循環為全部 23 科填上不重複的 1 至 23；餘下兩個 X3 科目填 22 與 23。";
     if (!mathsLanguage) return "請選擇來年數學科修讀的語言（中文修讀或英文修讀）。";
     if (!identity.confirmed) return "請先確認班別、學號與姓名。";
-    return "已按 X1→X2→X3 次序填妥 1 至 21，可以提交。";
+    return "已按 X1→X2→X3 次序填妥 1 至 23，可以提交。";
   }
 
   function errText(err) {
@@ -269,8 +275,8 @@
     if (/優次數字不可重複/.test(msg)) return "優次數字不可重複。";
     if (/X1 科目的優次只能是/.test(msg)) return "X1 科目的優次只能是 1、4、7、10、13、16、19。請按 X1→X2→X3→X1… 的次序填寫。";
     if (/X2 科目的優次只能是/.test(msg)) return "X2 科目的優次只能是 2、5、8、11、14、17、20。請按 X1→X2→X3→X1… 的次序填寫。";
-    if (/X3 科目的優次只能是/.test(msg)) return "X3 科目的優次只能是 3、6、9、12、15、18、21。請按 X1→X2→X3→X1… 的次序填寫。";
-    if (/必須為全部 21|必須填滿/.test(msg)) return "必須為全部 21 個科目各填一個不重複的優次（1 至 21）。";
+    if (/X3 科目的優次只能是/.test(msg)) return "X3 科目的優次只能是 3、6、9、12、15、18、21、22、23。請按 X1→X2→X3→X1… 的次序填寫。";
+    if (/必須為全部 \d+|必須填滿/.test(msg)) return "必須為全部 23 個科目各填一個不重複的優次（1 至 23）。";
     if (/數學科修讀的語言/.test(msg)) return "請選擇來年數學科修讀的語言（中文或英文）。";
     if (/找不到對應的(中三)?學生名單/.test(msg)) return "找不到對應的學生名單記錄，請核對班別與學號。";
     if (/不能更改已提交的班別/.test(msg)) return "不能更改已提交的班別或學號。如填錯，請聯絡老師。";
@@ -385,7 +391,7 @@
       '<div class="sc-wrap sc-student' + lockedNote + '">' +
         '<header class="sc-hero">' +
           '<h2 class="sc-title">學生選科系統</h2>' +
-          '<p class="sc-subtitle">請按 X1→X2→X3→X1… 的次序填上優次 1 至 21</p>' +
+          '<p class="sc-subtitle">請按 X1→X2→X3→X1… 的次序填上優次 1 至 23</p>' +
           '<p class="sc-year muted">' + escapeHtml(title) + " · " + escapeHtml(ACADEMIC_YEAR) + " 學年中三升中四</p>" +
           '<p class="sc-deadline" id="sc-deadline-msg">' + escapeHtml(status) + "</p>" +
           (isS4Class(identity.classCode) ? trialBannerHtml() : "") +
@@ -521,8 +527,8 @@
       "</fieldset>";
 
     var notes =
-      '<p class="sc-notes">請按 X1→X2→X3→X1… 的次序填寫：X1 的第一志願是 1，然後 X2 填 2、X3 填 3，再回到 X1 填 4，如此類推直至 21。' +
-      "1 為最優先，21 為最末。三組合共 21 科，每個數字只可用一次。" +
+      '<p class="sc-notes">請按 X1→X2→X3→X1… 的次序填寫：X1 的第一志願是 1，然後 X2 填 2、X3 填 3，再回到 X1 填 4，如此類推直至 21，然後把餘下兩個 X3 科目填上 22 與 23。' +
+      "1 為最優先，23 為最末。三組合共 23 科（X1 與 X2 各 7 科，X3 9 科），每個數字只可用一次。" +
       "企會財／BAFS、生物／Biology、經濟／Economics、物理／Physics 為中英文班對應科目；地理1 與 地理3 為同一科目不同組別。" +
       "粉紅色科目為應用學習課程（ApL）。可按科目旁的「簡介」查看該科說明及教育局課程文件。</p>";
 
@@ -546,7 +552,7 @@
             '<input class="sc-rank" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" ' +
               'id="sc-rank-' + escapeHtml(s.code) + '" data-code="' + escapeHtml(s.code) + '" ' +
               'value="' + escapeHtml(val) + '" ' +
-              'aria-label="' + escapeHtml(s.display_name) + ' 優次（1至21）" ' +
+              'aria-label="' + escapeHtml(s.display_name) + ' 優次（1至23）" ' +
               (disabled ? "disabled " : "") +
               "autocomplete=\"off\">" +
           "</td>" +
@@ -639,7 +645,7 @@
       var code = inp.getAttribute("data-code");
       var n = parseRank(inp.value);
       var clash = Object.prototype.hasOwnProperty.call(issues.clash, code);
-      var invalid = issues.invalid.indexOf(code) !== -1 || (n != null && (!Number.isFinite(n) || n < 1 || n > 21));
+      var invalid = issues.invalid.indexOf(code) !== -1 || (n != null && (!Number.isFinite(n) || n < 1 || n > rankMax()));
       var wrongBlock = issues.wrongBlock && issues.wrongBlock.indexOf(code) !== -1;
       inp.classList.toggle("sc-rank-clash", clash || invalid);
       inp.classList.toggle("sc-rank-wrong-block", !!wrongBlock && !clash && !invalid);

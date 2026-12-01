@@ -10,6 +10,7 @@
     pshe: "https://www.edb.gov.hk/tc/curriculum-development/kla/pshe/curriculum-documents.html",
     sci: "https://www.edb.gov.hk/tc/curriculum-development/kla/science-edu/curriculum-documents.html",
     arts: "https://www.edb.gov.hk/tc/curriculum-development/kla/arts-edu/curriculum-docs/",
+    pe: "https://www.edb.gov.hk/tc/curriculum-development/kla/pe/curriculum-doc/index.html",
     math: "https://www.edb.gov.hk/tc/curriculum-development/kla/ma/curr/index.html",
     apl: "https://www.edb.gov.hk/tc/curriculum-development/cross-kla-studies/applied-learning/index.html",
     aplCourses: "https://www.edb.gov.hk/tc/curriculum-development/cross-kla-studies/applied-learning/course-information/index.html",
@@ -233,6 +234,35 @@
       ],
       samplePaperNote: "考評局數學科設有「練習卷」專頁，但截至核對時該頁並無可供下載的單元二練習卷或樣本試卷檔案；亦未找到其他仍有效的官方數學延伸部分單元二（M2）模擬試卷／練習卷 PDF。此科並非必修部分樣本試卷。請以考評局最新公布為準。"
     },
+
+    music: {
+      officialName: "音樂",
+      intro:
+        "音樂是高中選修科目。根據課程發展議會與香港考試及評核局聯合編訂、教育局公布的《課程及評估指引》（2007，2024 年 9 月更新，由 2024/25 學年中四級開始適用，並適合於 2027 年應考香港中學文憑考試的學生；此為教育局現時公布的最新版本，其後年屆安排請以官方最新文件為準），" +
+        "課程設有聆聽、演奏、創作三個必修單元，學習目標包括培養創意及想像力、發展音樂技能與過程、培養評賞音樂的能力，以及認識音樂的情境。" +
+        "本校此科以聯校合辦課程形式開辦，課程內容仍為香港中學文憑考試甲類音樂科。本校暫以中文修讀標示，如有更新會再作修正。",
+      links: [
+        { label: "教育局課程及評估指引（2024年9月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/arts-edu/curriculum-docs/mus_c_and_a_c_2024.pdf" },
+        { label: "教育局課程文件一覽（藝術教育）", url: INDEX.arts }
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/tc/HKDSE/assessment/subject_information/category_a_subjects/music/sap/2027.html" }
+      }
+    },
+    pe: {
+      officialName: "體育",
+      intro:
+        "體育是高中選修科目。根據課程發展議會與香港考試及評核局聯合編訂、教育局公布的《課程及評估指引》（2007，2023 年 7 月更新，由 2023/24 學年中四級開始適用，並適用於 2026 年及以後的香港中學文憑考試），" +
+        "課程宗旨是使學生能夠掌握體育的知識與技能並培養積極的態度，俾能自我調控地實踐活躍及健康的生活；成為活力充沛、活躍及健康生活的典範，關心並以實際行動建構健康社區的盡責公民；把體育技能融入理論學習以增強理解及拓展高階思維；將體育、運動及康樂方面的知識結合其他科目並建構新知識，為日後升學和事業發展做好準備；應用理論以增強相關表現或參與；培養與體育相關的正面價值觀、積極的態度和良好道德行為；以及提升共通能力，促進終身學習。" +
+        "本校此科以聯校合辦課程形式開辦，課程內容仍為香港中學文憑考試甲類體育科。本校暫以中文修讀標示，如有更新會再作修正。",
+      links: [
+        { label: "教育局課程及評估指引（2023年7月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/pe/curriculum-doc/PE C&A Guide_c.pdf" },
+        { label: "教育局課程文件一覽（體育）", url: INDEX.pe }
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/pe/pe-SamplePaper-Paper1-2-c.pdf" }
+      }
+    },
     apl_eng: {
       officialName: "應用學習（職業英語）— 服務業專業英語",
       isApl: true,
@@ -302,6 +332,8 @@
     x3_phy: "phy",
     x3_geog: "geog",
     x3_m2: "m2",
+    x3_music: "music",
+    x3_pe: "pe",
     x3_apl_eng: "apl_eng",
     x3_apl_cmed: "apl_cmed",
     x3_apl_mkt_ai: "apl_mkt_ai"
