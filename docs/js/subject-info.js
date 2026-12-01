@@ -21,8 +21,11 @@
 
   function officialHref(url) {
     try {
-      var u = new URL(url);
+      var u = new URL(String(url).replace(/ /g, "%20"));
       u.pathname = u.pathname.split("/").map(function (seg) {
+        try {
+          seg = decodeURIComponent(seg);
+        } catch (err) {}
         return encodeURIComponent(seg);
       }).join("/");
       return u.toString();
