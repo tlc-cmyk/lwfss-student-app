@@ -3,6 +3,8 @@
 
   var ACADEMIC_YEAR = "2026-2027";
   var S3_CLASSES = ["3A", "3B", "3C", "3D"];
+  var S4_CLASSES = ["4A", "4B", "4C", "4D"];
+  var ELIGIBLE_CLASSES = S3_CLASSES.concat(S4_CLASSES);
   var BLOCK_META = {
     x1: { title: "X1 選修一", range: "1-21" },
     x2: { title: "X2 選修二", range: "1-21" },
@@ -33,6 +35,34 @@
   var staffSaving = false;
 
   function $(id) { return document.getElementById(id); }
+
+  function isS4Class(code) {
+    return S4_CLASSES.indexOf(code) !== -1;
+  }
+
+  function isEligibleClass(code) {
+    return ELIGIBLE_CLASSES.indexOf(code) !== -1;
+  }
+
+  function classSelectOptions(selected) {
+    var html = '<option value="">請選擇班別</option>';
+    html += '<optgroup label="中三（正式選科）">';
+    S3_CLASSES.forEach(function (c) {
+      html += '<option value="' + c + '"' + (selected === c ? " selected" : "") + ">" + c + "</option>";
+    });
+    html += "</optgroup>";
+    html += '<optgroup label="中四（試用）">';
+    S4_CLASSES.forEach(function (c) {
+      html += '<option value="' + c + '"' + (selected === c ? " selected" : "") + ">" + c + "</option>";
+    });
+    html += "</optgroup>";
+    return html;
+  }
+
+  function trialBannerHtml() {
+    return '<p class="sc-trial-note">你而家以<strong>中四學生</strong>身份試用本系統。提交只作測試，唔會計入中三正式選科結果。</p>';
+  }
+
 
   function escapeHtml(s) {
     return String(s == null ? "" : s)
@@ -226,7 +256,7 @@
     if (/優次數字不可重複/.test(msg)) return "優次數字不可重複。";
     if (/必須為全部 21|必須填滿/.test(msg)) return "必須為全部 21 個科目各填一個不重複的優次（1 至 21）。";
     if (/數學科修讀的語言/.test(msg)) return "請選擇來年數學科修讀的語言（中文或英文）。";
-    if (/找不到對應的中三/.test(msg)) return "找不到對應的中三學生名單記錄，請核對班別與學號。";
+    if (/找不到對應的(中三)?學生名單/.test(msg)) return "找不到對應的學生名單記錄，請核對班別與學號。";
     if (/不能更改已提交的班別/.test(msg)) return "不能更改已提交的班別或學號。如填錯，請聯絡老師。";
     if (/duplicate key|unique/i.test(msg) && /class/i.test(msg)) {
       return "此班別與學號已有其他帳戶提交，請核對後再試，或請老師協助處理。";
@@ -267,7 +297,7 @@
       .from("students")
       .select("id, class_code, class_no, chinese_name, english_name, email, academic_year")
       .eq("academic_year", ACADEMIC_YEAR)
-      .in("class_code", S3_CLASSES)
+      .in("class_code", ELIGIBLE_CLASSES)
       .order("class_code")
       .order("class_no");
     if (res.error) throw res.error;
@@ -342,6 +372,7 @@
           '<p class="sc-subtitle">按優次為 X1、X2、X3填上 (1至21)</p>' +
           '<p class="sc-year muted">' + escapeHtml(title) + " · " + escapeHtml(ACADEMIC_YEAR) + " 學年中三升中四</p>" +
           '<p class="sc-deadline" id="sc-deadline-msg">' + escapeHtml(status) + "</p>" +
+          (isS4Class(identity.classCode) ? trialBannerHtml() : "") +
           '<p class="sc-info-hint">不認識某科？可按科目旁的「簡介」，或到上方「認識科目」頁，閱覽各科說明及教育局課程文件。開啟簡介不會清除已填的優次。</p>' +
         "</header>" +
         '<div id="sc-identity"></div>' +
@@ -361,6 +392,7 @@
         : "";
       box.innerHTML =
         '<section class="sc-card sc-id-card" aria-label="學生資料">' +
+          (isS4Class(identity.classCode) ? trialBannerHtml() : "") +
           how +
           '<p class="sc-id-line"><span class="sc-id-label">班別</span> ' + escapeHtml(identity.classCode) +
           '　<span class="sc-id-label">學號</span> ' + escapeHtml(identity.classNo) + "</p>" +
@@ -379,10 +411,6 @@
         numOpts += '<option value="' + n + '"' + (String(identity.classNo) === String(n) ? " selected" : "") + ">" + n + "</option>";
       });
     }
-    var classOpts = S3_CLASSES.map(function (c) {
-      return '<option value="' + c + '"' + (identity.classCode === c ? " selected" : "") + ">" + c + "</option>";
-    }).join("");
-
     var preview = "";
     if (identity.classCode && identity.classNo) {
       var stu = findRosterStudent(identity.classCode, identity.classNo);
@@ -402,11 +430,12 @@
 
     box.innerHTML =
       '<section class="sc-card sc-id-card" aria-label="確認身分">' +
-        "<p>此表格只供 <strong>2026-2027 學年中三</strong>（3A–3D）學生填寫。未能在名單上找到與你登入電郵相符的紀錄。若你是中三學生，請選擇班別與學號，並確認姓名。</p>" +
+        "<p>此表格現時開放予 <strong>2026-2027 學年中三</strong>學生作正式選科，以及<strong>中四學生試用</strong>。未能在名單上找到與你登入電郵相符的紀錄。若你是中三或中四學生，請選擇班別與學號，並確認姓名。</p>" +
+        (isS4Class(identity.classCode) ? trialBannerHtml() : "") +
         '<div class="sc-id-picks">' +
           '<label class="sc-field"><span>班別</span>' +
             '<select id="sc-class" aria-label="班別">' +
-              '<option value="">請選擇班別</option>' + classOpts +
+              classSelectOptions(identity.classCode) +
             "</select></label>" +
           '<label class="sc-field"><span>學號</span>' +
             '<select id="sc-class-no" aria-label="學號"' + (identity.classCode ? "" : " disabled") + ">" +
@@ -678,7 +707,7 @@
     } else {
       var matched = matchRosterByEmail(email);
       if (matched) {
-        if (S3_CLASSES.indexOf(matched.class_code) === -1) {
+        if (!isEligibleClass(matched.class_code)) {
           renderNotEligible();
           return;
         }
@@ -704,8 +733,8 @@
           '<h2 class="sc-title">學生選科系統</h2>' +
         "</header>" +
         '<section class="sc-card">' +
-          "<p>此表格只供 <strong>2026-2027 學年中三</strong>學生進行中四選科。</p>" +
-          "<p>你的班別不在是次選科範圍。如有疑問，請聯絡班主任或學校行政。</p>" +
+          "<p>此表格現時開放予 <strong>2026-2027 學年中三</strong>學生作正式選科，以及中四學生試用。</p>" +
+          "<p>你的班別不在是次選科或試用範圍。如有疑問，請聯絡班主任或學校行政。</p>" +
         "</section>" +
       "</div>";
   }

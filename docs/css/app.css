@@ -702,3 +702,21 @@ html[data-theme="dark"] .si-sheet-inner.si-apl .si-title { color: #e58aa3; }
 html[data-theme="dark"] .si-pill-apl { background: #3a1b26; color: #e58aa3; border-color: #6a3144; }
 html[data-theme="dark"] .si-overlay { background: rgba(0, 0, 0, 0.62); }
 html[data-theme="dark"] .si-title { color: var(--primary); }
+
+/* —— 中四試用提示 —— */
+.sc-trial-note {
+  margin: 12px auto 0;
+  max-width: 40rem;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fff6e5;
+  color: #6b4a00;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  border: 1px solid #f0d48a;
+}
+html[data-theme="dark"] .sc-trial-note {
+  background: #332b16;
+  color: #e0c88e;
+  border-color: #6b5420;
+}
