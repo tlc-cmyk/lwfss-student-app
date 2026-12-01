@@ -693,6 +693,12 @@ body.si-overlay-open { overflow: hidden; }
 .si-links li { margin: 0 0 8px; font-size: 0.9rem; line-height: 1.45; }
 .si-links a { font-weight: 600; word-break: break-all; }
 .si-source { margin: 8px 0 0; }
+.si-sample-note {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
 
 @media (min-width: 821px) {
   .si-overlay { align-items: center; padding: 24px 16px; }

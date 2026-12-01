@@ -107,16 +107,44 @@
       escapeHtml(short || lab) + "</span>";
   }
 
-  function renderLinks(curr) {
-    if (!curr || !curr.links || !curr.links.length) {
-      return '<p class="si-empty">未有已核對的官方課程文件連結。</p>';
+  var SAMPLE_PAPER_LABEL = "DSE 模擬試卷（Sample Paper）";
+
+  function samplePaperFor(curr, subject) {
+    if (!curr) return { url: "", note: "" };
+    var medium = (subject && subject.medium) || "";
+    var papers = curr.samplePapers || {};
+    var entry = papers[medium] || papers.cmi || papers.emi || null;
+    return {
+      url: (entry && entry.url) || "",
+      note: (entry && entry.note) || curr.samplePaperNote || ""
+    };
+  }
+
+  function renderLinks(curr, subject) {
+    var items = [];
+    if (curr && curr.links && curr.links.length) {
+      items = curr.links.map(function (lnk) {
+        return '<li><a href="' + escapeHtml(officialHref(lnk.url)) +
+          '" target="_blank" rel="noopener noreferrer">' +
+          escapeHtml(lnk.label) + "</a></li>";
+      });
     }
-    var items = curr.links.map(function (lnk) {
-      return '<li><a href="' + escapeHtml(officialHref(lnk.url)) +
+    var sp = samplePaperFor(curr, subject);
+    if (sp.url) {
+      items.push('<li><a href="' + escapeHtml(officialHref(sp.url)) +
         '" target="_blank" rel="noopener noreferrer">' +
-        escapeHtml(lnk.label) + "</a></li>";
-    }).join("");
-    return '<h3 class="si-h">官方課程文件</h3><ul class="si-links">' + items + "</ul>";
+        escapeHtml(SAMPLE_PAPER_LABEL) + "</a></li>");
+    }
+    var html = "";
+    if (items.length) {
+      html += '<h3 class="si-h">官方課程文件及模擬試卷</h3><ul class="si-links">' + items.join("") + "</ul>";
+    } else {
+      html += '<p class="si-empty">未有已核對的官方課程文件連結。</p>';
+    }
+    if (sp.note) {
+      html += '<p class="si-sample-note">' + escapeHtml(sp.note) + "</p>";
+    }
+    return html;
   }
 
   function renderSheet(subject) {
@@ -144,7 +172,7 @@
     } else {
       html += '<p class="si-intro">此科暫未備有已核對的官方課程簡介。請參閱教育局課程文件網頁。</p>';
     }
-    html += renderLinks(curr);
+    html += renderLinks(curr, subject);
     html += '<p class="si-source muted">簡介根據教育局公布的課程及評估指引或應用學習課程資料撮寫，詳情以官方文件為準。</p>';
     html += "</div>";
     return html;

@@ -35,7 +35,11 @@
       links: [
         { label: "教育局課程及評估指引（2020年10月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/technology-edu/curriculum-doc/BAFS C&A Guide_c_oct 2020_clean.pdf" },
         { label: "教育局課程文件一覽（科技教育）", url: INDEX.te }
-      ]
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/bafs/SamplePaper-2025-BAFS-C.pdf" },
+        emi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/bafs/SamplePaper-2025-BAFS-E.pdf" }
+      }
     },
     chem: {
       officialName: "化學",
@@ -46,7 +50,14 @@
       links: [
         { label: "教育局課程及評估指引（2018年更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/science-edu/Chem_C_and_A_Guide_updated_Chi_22082018.pdf" },
         { label: "教育局課程文件一覽（科學教育）", url: INDEX.sci }
-      ]
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/chem/chem-SamplePaper-Paper1-2-c.pdf" },
+        emi: {
+          url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/chem/chem-SamplePaper-Paper1-2-c.pdf",
+          note: "考評局科目頁列有化學科英文版樣本試卷，但該官方 PDF 現時無法開啟（檔案不存在）。以下提供同一套已核對的官方中文版樣本試卷，供參考。"
+        }
+      }
     },
     chist: {
       officialName: "中國歷史",
@@ -58,7 +69,10 @@
       links: [
         { label: "教育局課程及評估指引（2015年11月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/pshe/CHistCAGuide_updated_c_20180108_clean.pdf" },
         { label: "教育局課程文件一覽（個人、社會及人文教育）", url: INDEX.pshe }
-      ]
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/tc/HKDSE/assessment/subject_information/category_a_subjects/chi_hist/or/SamplePaper_CHIST_2030.html" }
+      }
     },
     geog: {
       officialName: "地理",
@@ -71,7 +85,11 @@
         { label: "教育局課程及評估指引（2022年7月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/pshe/Geography C&A Guide 2022-chi.pdf" },
         { label: "教育局課程及評估指引補充資料（2025年）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/pshe/supplementary_notes-final-chi.pdf" },
         { label: "教育局課程文件一覽（個人、社會及人文教育）", url: INDEX.pshe }
-      ]
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/geog/geog-SamplePaper-Paper1-2-c.pdf" },
+        emi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/geog/geog-SamplePaper-Paper1-2-c.pdf" }
+      }
     },
     ict: {
       officialName: "資訊及通訊科技",
@@ -83,7 +101,11 @@
       links: [
         { label: "教育局課程及評估指引（2021）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/technology-edu/curriculum-doc/ICT_C&A Guide_c_final.pdf" },
         { label: "教育局課程文件一覽（科技教育）", url: INDEX.te }
-      ]
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/ict/ict-SamplePaper-Paper1-2D-c.pdf" },
+        emi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/ict/ict-SamplePaper-Paper1-2D-c.pdf" }
+      }
     },
     hmsc: {
       officialName: "健康管理與社會關懷",
@@ -94,7 +116,8 @@
       links: [
         { label: "教育局課程及評估指引（2015年11月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/technology-edu/curriculum-doc/HMSC_CA_Guide_c_2015.pdf" },
         { label: "教育局課程文件一覽（科技教育）", url: INDEX.te }
-      ]
+      ],
+      samplePaperNote: "考評局健康管理與社會關懷科目頁面仍列有樣本試卷，但該官方 PDF 現時無法開啟（檔案不存在）。此科暫未找到其他仍有效的官方 DSE 模擬試卷／樣本試卷連結。"
     },
     bio: {
       officialName: "生物",
@@ -106,7 +129,14 @@
       links: [
         { label: "教育局課程及評估指引（2015年11月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/science-edu/Bio_C_and_A_Guide_updated_c_20151126.pdf" },
         { label: "教育局課程文件一覽（科學教育）", url: INDEX.sci }
-      ]
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/bio/bio-sample-papers-c.pdf" },
+        emi: {
+          url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/bio/bio-sample-papers-c.pdf",
+          note: "考評局科目頁列有生物科英文版樣本試卷，但該官方 PDF 現時無法開啟（檔案不存在）。以下提供同一套已核對的官方中文版樣本試卷，供參考。"
+        }
+      }
     },
     econ: {
       officialName: "經濟",
@@ -119,7 +149,11 @@
         { label: "教育局課程及評估指引（2025年更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/pshe/Econ_C&A_Guide_C_with_updates_in_2025.pdf" },
         { label: "教育局課程及評估指引補充文件（2025年更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/pshe/Econ_supplementary_doc_Chi_with_updates_in_2025.pdf" },
         { label: "教育局課程文件一覽（個人、社會及人文教育）", url: INDEX.pshe }
-      ]
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/econ/SamplePaper-2025-ECON-C.pdf" },
+        emi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/econ/SamplePaper-2025-ECON-E.pdf" }
+      }
     },
     hist: {
       officialName: "歷史",
@@ -131,7 +165,11 @@
       links: [
         { label: "教育局課程及評估指引（2015年11月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/pshe/Hist_C&A_Guide_c_20180109.pdf" },
         { label: "教育局課程文件一覽（個人、社會及人文教育）", url: INDEX.pshe }
-      ]
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/tc/HKDSE/assessment/subject_information/category_a_subjects/hist/or/SamplePaper_HIST_2030.html" },
+        emi: { url: "https://www.hkeaa.edu.hk/en/HKDSE/assessment/subject_information/category_a_subjects/hist/or/SamplePaper_HIST_2030.html" }
+      }
     },
     phy: {
       officialName: "物理",
@@ -143,7 +181,11 @@
       links: [
         { label: "教育局課程及評估指引（2015年11月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/science-edu/Phy_C_and_A_Guide_updated_c_20151126.pdf" },
         { label: "教育局課程文件一覽（科學教育）", url: INDEX.sci }
-      ]
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/phy/SamplePaper-2024-PHY-C.pdf" },
+        emi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/phy/SamplePaper-2024-PHY-E.pdf" }
+      }
     },
     th: {
       officialName: "旅遊與款待",
@@ -154,7 +196,11 @@
       links: [
         { label: "教育局課程及評估指引（2015年11月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/pshe/6.THS_C&A_Chi_Guide_c(2015.11.24)PSHE section.pdf" },
         { label: "教育局課程文件一覽（個人、社會及人文教育）", url: INDEX.pshe }
-      ]
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/ths/ths-SamplePaper-Paper1-2-c.pdf" },
+        emi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/ths/ths-SamplePaper-Paper1-2-c.pdf" }
+      }
     },
     va: {
       officialName: "視覺藝術",
@@ -166,7 +212,11 @@
       links: [
         { label: "教育局課程及評估指引（2015年11月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/arts-edu/curriculum-docs/VA_CA_Guide_c-100418.pdf" },
         { label: "教育局課程文件一覽（藝術教育）", url: INDEX.arts }
-      ]
+      ],
+      samplePapers: {
+        cmi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/va/va-SamplePaper-Paper1-2-c.pdf" },
+        emi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/va/va-SamplePaper-Paper1-2-c.pdf" }
+      }
     },
     m2: {
       officialName: "數學延伸部分單元二（代數與微積分）",
@@ -180,7 +230,8 @@
         { label: "教育局數學課程及評估指引（2026年11月更新）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/curr/CA_2017_tc_202611.pdf" },
         { label: "教育局高中數學課程闡釋（單元二）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/ma/res/m2_chi.pdf" },
         { label: "教育局課程文件一覽（數學教育）", url: INDEX.math }
-      ]
+      ],
+      samplePaperNote: "考評局數學科設有「練習卷」專頁，但截至核對時該頁並無可供下載的單元二練習卷或樣本試卷檔案；亦未找到其他仍有效的官方數學延伸部分單元二（M2）模擬試卷／練習卷 PDF。此科並非必修部分樣本試卷。請以考評局最新公布為準。"
     },
     apl_eng: {
       officialName: "應用學習（職業英語）— 服務業專業英語",
@@ -196,7 +247,8 @@
         { label: "教育局應用學習課程資料", url: INDEX.aplCourses },
         { label: "教育局應用學習課程簡介 2027-29（英文版）", url: "https://www.edb.gov.hk/attachment/en/curriculum-development/cross-kla-studies/applied-learning/ref-and-resources/applied-learning-prospectus/ApL Prospectus_2027-29_Final.pdf" },
         { label: "同名課程資料（2026-28年度，應考2028年文憑試）", url: "https://www.edb.gov.hk/attachment/en/curriculum-development/cross-kla-studies/applied-learning/course-information/2026-2028/16_Eng for Service Prof(26-28)_e.pdf" }
-      ]
+      ],
+      samplePaperNote: "此應用學習課程並無考評局公布的香港中學文憑試官方模擬試卷（Sample Paper）。應用學習科目一般以評估計劃及學生表現示例作參考，並非甲類科目的樣本試卷。"
     },
     apl_cmed: {
       officialName: "中醫藥學基礎",
@@ -211,7 +263,8 @@
         { label: "教育局應用學習課程資料", url: INDEX.aplCourses },
         { label: "教育局應用學習課程簡介 2027-29（英文版）", url: "https://www.edb.gov.hk/attachment/en/curriculum-development/cross-kla-studies/applied-learning/ref-and-resources/applied-learning-prospectus/ApL Prospectus_2027-29_Final.pdf" },
         { label: "同名課程資料（2026-28年度，應考2028年文憑試）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/cross-kla-studies/applied-learning/course-information/2026-2028/38_Chi Medicine(26-28)_c.pdf" }
-      ]
+      ],
+      samplePaperNote: "此應用學習課程並無考評局公布的香港中學文憑試官方模擬試卷（Sample Paper）。應用學習科目一般以評估計劃及學生表現示例作參考，並非甲類科目的樣本試卷。"
     },
     apl_mkt_ai: {
       officialName: "意見領袖市場學與生成式人工智能",
@@ -225,7 +278,8 @@
         { label: "教育局應用學習課程資料", url: INDEX.aplCourses },
         { label: "教育局應用學習課程簡介 2027-29（英文版）", url: "https://www.edb.gov.hk/attachment/en/curriculum-development/cross-kla-studies/applied-learning/ref-and-resources/applied-learning-prospectus/ApL Prospectus_2027-29_Final.pdf" },
         { label: "同名課程資料（2026-28年度，應考2028年文憑試）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/cross-kla-studies/applied-learning/course-information/2026-2028/26_KOL Marketing and GenAI(26-28)_c.pdf" }
-      ]
+      ],
+      samplePaperNote: "此應用學習課程並無考評局公布的香港中學文憑試官方模擬試卷（Sample Paper）。應用學習科目一般以評估計劃及學生表現示例作參考，並非甲類科目的樣本試卷。"
     }
   };
 
