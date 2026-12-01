@@ -355,8 +355,12 @@
     var email = sessionEmail(session);
 
     if (identity.confirmed) {
+      var how = identity.autoMatched
+        ? '<p class="sc-id-line muted">已根據你的學校 Google 帳戶自動確認身分，無需再選班別與學號。</p>'
+        : "";
       box.innerHTML =
         '<section class="sc-card sc-id-card" aria-label="學生資料">' +
+          how +
           '<p class="sc-id-line"><span class="sc-id-label">班別</span> ' + escapeHtml(identity.classCode) +
           '　<span class="sc-id-label">學號</span> ' + escapeHtml(identity.classNo) + "</p>" +
           '<p class="sc-id-line"><span class="sc-id-label">姓名</span> ' +
@@ -397,7 +401,7 @@
 
     box.innerHTML =
       '<section class="sc-card sc-id-card" aria-label="確認身分">' +
-        "<p>此表格只供 <strong>2026-2027 學年中三</strong>（3A–3D）學生填寫。請選擇你的班別與學號，並確認姓名。</p>" +
+        "<p>此表格只供 <strong>2026-2027 學年中三</strong>（3A–3D）學生填寫。未能在名單上找到與你登入電郵相符的紀錄。若你是中三學生，請選擇班別與學號，並確認姓名。</p>" +
         '<div class="sc-id-picks">' +
           '<label class="sc-field"><span>班別</span>' +
             '<select id="sc-class" aria-label="班別">' +
