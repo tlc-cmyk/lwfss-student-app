@@ -45,16 +45,31 @@
         </div>
       </div>
       <nav class="app-nav" role="tablist" aria-label="功能">
-        <button type="button" class="app-nav-tab active" role="tab" aria-selected="true" data-panel="subject-choice">選科</button>
+        <button type="button" class="app-nav-tab active" role="tab" aria-selected="true" aria-controls="panel-subject-choice" id="tab-subject-choice" data-panel="subject-choice">選科</button>
+        <button type="button" class="app-nav-tab" role="tab" aria-selected="false" aria-controls="panel-subject-info" id="tab-subject-info" data-panel="subject-info">認識科目</button>
       </nav>
     </header>
     <main class="app-main">
-      <section id="panel-subject-choice" aria-label="學生選科">
+      <section id="panel-subject-choice" class="app-panel" role="tabpanel" aria-labelledby="tab-subject-choice">
         <div id="subject-choice-root">
           <p class="muted sc-loading">正在載入選科系統…</p>
         </div>
       </section>
+      <section id="panel-subject-info" class="app-panel hidden" role="tabpanel" aria-labelledby="tab-subject-info" hidden>
+        <div id="subject-info-root">
+          <p class="muted sc-loading">正在載入科目資料…</p>
+        </div>
+      </section>
     </main>
+  </div>
+
+  <div id="si-overlay" class="si-overlay hidden" hidden aria-hidden="true">
+    <div class="si-dialog" role="dialog" aria-modal="true" aria-labelledby="si-sheet-title">
+      <div class="si-dialog-bar">
+        <button type="button" class="si-close" id="si-overlay-close">關閉</button>
+      </div>
+      <div id="si-overlay-body" class="si-dialog-body"></div>
+    </div>
   </div>
 
   <script>
@@ -74,6 +89,8 @@
   <script src="js/config.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/subject-choice.js"></script>
+  <script src="js/subject-info-data.js"></script>
+  <script src="js/subject-info.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

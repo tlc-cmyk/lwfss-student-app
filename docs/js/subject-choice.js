@@ -342,6 +342,7 @@
           '<p class="sc-subtitle">按優次為 X1、X2、X3填上 (1至21)</p>' +
           '<p class="sc-year muted">' + escapeHtml(title) + " · " + escapeHtml(ACADEMIC_YEAR) + " 學年中三升中四</p>" +
           '<p class="sc-deadline" id="sc-deadline-msg">' + escapeHtml(status) + "</p>" +
+          '<p class="sc-info-hint">不認識某科？可按科目旁的「簡介」，或到上方「認識科目」頁，閱覽各科說明及教育局課程文件。開啟簡介不會清除已填的優次。</p>' +
         "</header>" +
         '<div id="sc-identity"></div>' +
         '<div id="sc-form-body" hidden></div>' +
@@ -476,7 +477,7 @@
     var notes =
       '<p class="sc-notes">1 為最優先，21 為最末。三組合共 21 科，每個數字只可用一次。' +
       "企會財／BAFS、生物／Biology、經濟／Economics、物理／Physics 為中英文班對應科目；地理1 與 地理3 為同一科目不同組別。" +
-      "粉紅色科目為應用學習課程（ApL）。</p>";
+      "粉紅色科目為應用學習課程（ApL）。可按科目旁的「簡介」查看該科說明及教育局課程文件。</p>";
 
     var cols = ["x1", "x2", "x3"].map(function (block) {
       var meta = BLOCK_META[block];
@@ -485,10 +486,14 @@
         var aplClass = s.is_apl ? " sc-apl" : "";
         return '<tr class="sc-row' + aplClass + '">' +
           '<th scope="row">' +
-            '<label for="sc-rank-' + escapeHtml(s.code) + '">' +
-              '<span class="sc-subj-name">' + escapeHtml(s.display_name) + "</span>" +
-              mediumBadge(s) +
-            "</label>" +
+            '<div class="sc-subj-cell">' +
+              '<label for="sc-rank-' + escapeHtml(s.code) + '">' +
+                '<span class="sc-subj-name">' + escapeHtml(s.display_name) + "</span>" +
+                mediumBadge(s) +
+              "</label>" +
+              '<button type="button" class="sc-subj-info" data-code="' + escapeHtml(s.code) +
+                '" aria-label="認識' + escapeHtml(s.display_name) + '">簡介</button>' +
+            "</div>" +
           "</th>" +
           "<td>" +
             '<input class="sc-rank" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" ' +
@@ -546,6 +551,16 @@
         if (raw === "") delete ranks[code];
         else ranks[code] = raw;
         refreshValidation();
+      });
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("button.sc-subj-info"), function (btn) {
+      btn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var code = btn.getAttribute("data-code");
+        if (code && window.LwfssSubjectInfo && typeof LwfssSubjectInfo.openByCode === "function") {
+          LwfssSubjectInfo.openByCode(code);
+        }
       });
     });
     var submit = $("sc-submit");
@@ -1019,6 +1034,7 @@
         '<section class="sc-card sc-staff-note" aria-label="教職員提示">' +
           "<h2 class=\"sc-title\" style=\"text-align:left;font-size:1.2rem\">你已用教職員帳戶登入學生app</h2>" +
           "<p>選科管理（設定改選限期、關閉表格、查看已提交／未提交名單、匯出 CSV）請在學校行政系統進行。這裡不會顯示老師管理工具。</p>" +
+          "<p>學生可在上方「認識科目」頁閱覽各選修科簡介及教育局課程文件。預覽填表畫面時，亦可按科目旁的「簡介」。</p>" +
           '<p class="sc-actions" style="text-align:left">' +
             '<a class="btn" href="' + admin.replace(/"/g, "") + '">前往學校行政系統（選科管理）</a> ' +
             '<button type="button" class="sc-text-btn" id="sc-staff-preview">預覽學生填表畫面</button>' +
@@ -1103,6 +1119,7 @@
   }
 
   window.SchoolAdminSubjectChoice = {
-    show: show
+    show: show,
+    getSubjects: function () { return subjects.slice(); }
   };
 })();

@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  var subjectChoiceShown = false;
+
   function $(id) { return document.getElementById(id); }
 
   function escapeHtml(s) {
@@ -34,15 +36,40 @@
     el.innerHTML = html;
   }
 
+  function showPanel(name) {
+    var panels = document.querySelectorAll(".app-panel");
+    Array.prototype.forEach.call(panels, function (panel) {
+      var on = panel.id === "panel-" + name;
+      panel.classList.toggle("hidden", !on);
+      if (on) panel.removeAttribute("hidden");
+      else panel.setAttribute("hidden", "hidden");
+    });
+    var tabs = document.querySelectorAll(".app-nav-tab");
+    Array.prototype.forEach.call(tabs, function (tab) {
+      var on = tab.getAttribute("data-panel") === name;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (name === "subject-info" && window.LwfssSubjectInfo && typeof LwfssSubjectInfo.showList === "function") {
+      LwfssSubjectInfo.showList();
+    }
+  }
+
+  function ensureSubjectChoice() {
+    if (subjectChoiceShown) return;
+    if (window.SchoolAdminSubjectChoice && typeof SchoolAdminSubjectChoice.show === "function") {
+      subjectChoiceShown = true;
+      SchoolAdminSubjectChoice.show();
+    }
+  }
+
   function showAppShell(session) {
     var gate = $("gate");
     var app = $("app");
     if (gate) gate.classList.add("hidden");
     if (app) app.classList.remove("hidden");
     renderWho(session);
-    if (window.SchoolAdminSubjectChoice && typeof SchoolAdminSubjectChoice.show === "function") {
-      SchoolAdminSubjectChoice.show();
-    }
+    ensureSubjectChoice();
   }
 
   function onAuthed() {
@@ -51,9 +78,21 @@
     showAppShell(session);
   }
 
+  function initNav() {
+    var nav = document.querySelector(".app-nav");
+    if (!nav) return;
+    nav.addEventListener("click", function (ev) {
+      var tab = ev.target.closest(".app-nav-tab");
+      if (!tab) return;
+      var name = tab.getAttribute("data-panel");
+      if (name) showPanel(name);
+    });
+  }
+
   function init() {
     document.addEventListener("schooladmin:authed", onAuthed);
     window.addEventListener("schooladmin:authed", onAuthed);
+    initNav();
     if (getSession() && getSession().role) onAuthed();
   }
 
