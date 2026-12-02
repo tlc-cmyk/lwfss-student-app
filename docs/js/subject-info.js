@@ -95,7 +95,12 @@
     return subjects.filter(function (s) { return s.block === block; });
   }
 
+  function followsMathsLanguage(s) {
+    return !!(s && s.code === "x3_m2");
+  }
+
   function mediumLabel(s) {
+    if (followsMathsLanguage(s)) return "";
     return MEDIUM_FULL[s && s.medium] || "";
   }
 
@@ -105,6 +110,11 @@
     var short = s.medium === "cmi" ? "中" : (s.medium === "emi" ? "英" : "");
     return '<span class="sc-medium sc-medium-' + escapeHtml(s.medium) + '">' +
       escapeHtml(short || lab) + "</span>";
+  }
+
+  function mathsLangFollowNote(s) {
+    if (!followsMathsLanguage(s)) return "";
+    return '<span class="sc-m2-lang-note">必須與數學科必修部份相同語言</span>';
   }
 
   var SAMPLE_PAPER_LABEL = "DSE 模擬試卷（Sample Paper）";
@@ -161,6 +171,9 @@
     if (medium) html += '<span class="si-pill">' + escapeHtml(medium) + "</span>";
     if (subject.is_apl || (curr && curr.isApl)) html += '<span class="si-pill si-pill-apl">應用學習（ApL）</span>';
     html += "</p>";
+    if (followsMathsLanguage(subject)) {
+      html += '<p class="si-m2-lang-note">必須與數學科必修部份相同語言</p>';
+    }
     if (official && official !== subject.display_name) {
       html += '<p class="si-official">官方課程名稱：' + escapeHtml(official) + "</p>";
     }
@@ -195,6 +208,7 @@
           '<button type="button" class="si-card-open" data-code="' + escapeHtml(s.code) + '">' +
             '<span class="si-card-name">' + escapeHtml(s.display_name) + "</span>" +
             mediumBadge(s) +
+            mathsLangFollowNote(s) +
             (s.is_apl ? '<span class="si-pill si-pill-apl">ApL</span>' : "") +
           "</button>" +
           official +

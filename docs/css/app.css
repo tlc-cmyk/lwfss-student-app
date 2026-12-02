@@ -554,6 +554,19 @@ button.sc-subj-info:focus {
   outline: 2px solid var(--focus-ring);
 }
 
+.sc-m2-lang-note,
+.si-m2-lang-note {
+  display: block;
+  flex: 1 1 100%;
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--primary-dark);
+}
+.si-m2-lang-note { margin: 0 0 10px; font-size: 0.86rem; }
+.si-card-open .sc-m2-lang-note { margin-top: 4px; }
+
 .si-wrap { max-width: 1100px; margin: 0 auto; padding: 4px 0 28px; }
 .si-lead { margin: 0 0 10px; font-size: 0.88rem; line-height: 1.55; color: var(--text); }
 .si-blocks { display: grid; gap: 16px; margin-top: 8px; }
