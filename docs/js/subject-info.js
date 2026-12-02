@@ -119,37 +119,78 @@
 
   var SAMPLE_PAPER_LABEL = "DSE 模擬試卷（Sample Paper）";
 
-  function samplePaperFor(curr, subject) {
-    if (!curr) return { url: "", note: "" };
+  function usesBothCurriculumLanguages(curr, subject) {
+    return !!(curr && curr.showBothLanguages) || followsMathsLanguage(subject);
+  }
+
+  function curriculumLinks(curr, subject) {
+    if (!curr) return [];
+    var cmi = curr.linksCmi || [];
+    var emi = curr.linksEmi || [];
+    if (usesBothCurriculumLanguages(curr, subject)) return cmi.concat(emi);
     var medium = (subject && subject.medium) || "";
+    if (medium === "emi") return emi;
+    if (medium === "cmi") return cmi;
+    return [];
+  }
+
+  function linksNoteFor(curr, subject) {
+    if (!curr) return "";
+    if (usesBothCurriculumLanguages(curr, subject)) return curr.linksNote || "";
+    var medium = (subject && subject.medium) || "";
+    if (medium === "emi" && curr.linksNoteEmi) return curr.linksNoteEmi;
+    if (medium === "cmi" && curr.linksNoteCmi) return curr.linksNoteCmi;
+    return curr.linksNote || "";
+  }
+
+  function samplePaperEntries(curr, subject) {
+    var out = { entries: [], note: "" };
+    if (!curr) return out;
     var papers = curr.samplePapers || {};
-    var entry = papers[medium] || papers.cmi || papers.emi || null;
-    return {
-      url: (entry && entry.url) || "",
-      note: (entry && entry.note) || curr.samplePaperNote || ""
-    };
+    if (usesBothCurriculumLanguages(curr, subject)) {
+      ["cmi", "emi"].forEach(function (m) {
+        var e = papers[m];
+        if (e && e.url) {
+          out.entries.push({
+            url: e.url,
+            label: SAMPLE_PAPER_LABEL + (m === "cmi" ? "（中文版）" : "（英文版）")
+          });
+        }
+        if (e && e.note) out.note = out.note ? (out.note + e.note) : e.note;
+      });
+      if (!out.note) out.note = curr.samplePaperNote || "";
+      return out;
+    }
+    var medium = (subject && subject.medium) || "";
+    var entry = papers[medium] || null;
+    if (entry && entry.url) {
+      out.entries.push({ url: entry.url, label: SAMPLE_PAPER_LABEL });
+    }
+    out.note = (entry && entry.note) || curr.samplePaperNote || "";
+    return out;
   }
 
   function renderLinks(curr, subject) {
-    var items = [];
-    if (curr && curr.links && curr.links.length) {
-      items = curr.links.map(function (lnk) {
-        return '<li><a href="' + escapeHtml(officialHref(lnk.url)) +
-          '" target="_blank" rel="noopener noreferrer">' +
-          escapeHtml(lnk.label) + "</a></li>";
-      });
-    }
-    var sp = samplePaperFor(curr, subject);
-    if (sp.url) {
-      items.push('<li><a href="' + escapeHtml(officialHref(sp.url)) +
+    var items = curriculumLinks(curr, subject).map(function (lnk) {
+      return '<li><a href="' + escapeHtml(officialHref(lnk.url)) +
         '" target="_blank" rel="noopener noreferrer">' +
-        escapeHtml(SAMPLE_PAPER_LABEL) + "</a></li>");
-    }
+        escapeHtml(lnk.label) + "</a></li>";
+    });
+    var sp = samplePaperEntries(curr, subject);
+    sp.entries.forEach(function (e) {
+      items.push('<li><a href="' + escapeHtml(officialHref(e.url)) +
+        '" target="_blank" rel="noopener noreferrer">' +
+        escapeHtml(e.label) + "</a></li>");
+    });
     var html = "";
     if (items.length) {
       html += '<h3 class="si-h">官方課程文件及模擬試卷</h3><ul class="si-links">' + items.join("") + "</ul>";
     } else {
       html += '<p class="si-empty">未有已核對的官方課程文件連結。</p>';
+    }
+    var docNote = linksNoteFor(curr, subject);
+    if (docNote) {
+      html += '<p class="si-sample-note">' + escapeHtml(docNote) + "</p>";
     }
     if (sp.note) {
       html += '<p class="si-sample-note">' + escapeHtml(sp.note) + "</p>";
