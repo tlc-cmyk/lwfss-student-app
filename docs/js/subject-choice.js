@@ -263,7 +263,7 @@
       return "請按 X1→X2→X3→X1… 的次序填寫優次。X1 只可用 1、4、7、10、13、16、19；X2 只可用 2、5、8、11、14、17、20；X3 只可用 3、6、9、12、15、18、21、22、23。";
     }
     if (issues.missing) return "尚有 " + issues.missing + " 科未填優次。請按 X1→X2→X3 循環為全部 23 科填上不重複的 1 至 23；餘下兩個 X3 科目填 22 與 23。";
-    if (!mathsLanguage) return "請選擇來年數學科修讀的語言（中文修讀或英文修讀）。";
+    if (!mathsLanguage) return "請選擇來年數學科必修部份修讀的語言（中文修讀或英文修讀）。";
     if (!identity.confirmed) return "請先確認班別、學號與姓名。";
     return "已按 X1→X2→X3 次序填妥 1 至 23，可以提交。";
   }
@@ -277,7 +277,7 @@
     if (/X2 科目的優次只能是/.test(msg)) return "X2 科目的優次只能是 2、5、8、11、14、17、20。請按 X1→X2→X3→X1… 的次序填寫。";
     if (/X3 科目的優次只能是/.test(msg)) return "X3 科目的優次只能是 3、6、9、12、15、18、21、22、23。請按 X1→X2→X3→X1… 的次序填寫。";
     if (/必須為全部 \d+|必須填滿/.test(msg)) return "必須為全部 23 個科目各填一個不重複的優次（1 至 23）。";
-    if (/數學科修讀的語言/.test(msg)) return "請選擇來年數學科修讀的語言（中文或英文）。";
+    if (/數學科(?:必修部份)?修讀的語言/.test(msg)) return "請選擇來年數學科必修部份修讀的語言（中文或英文）。";
     if (/找不到對應的(中三)?學生名單/.test(msg)) return "找不到對應的學生名單記錄，請核對班別與學號。";
     if (/不能更改已提交的班別/.test(msg)) return "不能更改已提交的班別或學號。如填錯，請聯絡老師。";
     if (/duplicate key|unique/i.test(msg) && /class/i.test(msg)) {
@@ -514,9 +514,9 @@
 
     var maths =
       '<fieldset class="sc-card sc-maths" id="sc-maths-fs"' + (disabled ? " disabled" : "") + ">" +
-        "<legend>希望中四修讀數學科的語言</legend>" +
-        '<p class="sc-hint">來年數學科修讀的語言（必選）</p>' +
-        '<div class="sc-maths-opts" role="radiogroup" aria-label="來年數學科修讀的語言">' +
+        "<legend>希望中四修讀數學科必修部份的語言</legend>" +
+        '<p class="sc-hint">來年數學科必修部份修讀的語言（必選）</p>' +
+        '<div class="sc-maths-opts" role="radiogroup" aria-label="來年數學科必修部份修讀的語言">' +
           '<label class="sc-radio"><input type="radio" name="sc-maths" value="中文"' +
             (mathsLanguage === "中文" ? " checked" : "") + (disabled ? " disabled" : "") +
             '> <span>中文修讀</span></label>' +
@@ -928,7 +928,7 @@
             '<label>班別 <select id="sc-filter-class">' +
               '<option value="">全部</option>' + classOpts +
             "</select></label>" +
-            '<label>數學語言 <select id="sc-filter-maths">' +
+            '<label>數學必修部份語言 <select id="sc-filter-maths">' +
               '<option value="">全部</option>' +
               '<option value="中文"' + (staffFilter.maths === "中文" ? " selected" : "") + ">中文修讀</option>" +
               '<option value="英文"' + (staffFilter.maths === "英文" ? " selected" : "") + ">英文修讀</option>" +
@@ -943,7 +943,7 @@
           '<div class="sc-table-wrap">' +
             '<table class="sc-admin-table">' +
               "<thead><tr>" +
-                "<th>班別</th><th>學號</th><th>姓名</th><th>狀態</th><th>數學語言</th>" +
+                "<th>班別</th><th>學號</th><th>姓名</th><th>狀態</th><th>數學必修部份語言</th>" +
                 "<th>第一志願</th><th>最後儲存</th><th>提交帳戶</th><th></th>" +
               "</tr></thead>" +
               "<tbody>" + tableRows + "</tbody>" +
@@ -1039,7 +1039,7 @@
 
   function exportCsv() {
     var rows = filteredRosterRows();
-    var cols = ["班別", "學號", "中文姓名", "英文姓名", "狀態", "數學語言", "提交帳戶", "首次提交", "最後儲存"];
+    var cols = ["班別", "學號", "中文姓名", "英文姓名", "狀態", "數學必修部份語言", "提交帳戶", "首次提交", "最後儲存"];
     subjects.slice().sort(function (a, b) {
       if (a.block !== b.block) return a.block < b.block ? -1 : 1;
       return a.sort_order - b.sort_order;
