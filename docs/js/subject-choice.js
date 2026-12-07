@@ -3,8 +3,10 @@
 
   var ACADEMIC_YEAR = "2026-2027";
   var S3_CLASSES = ["3A", "3B", "3C", "3D"];
+  /* Loaded only so a current Form 4 student can be recognised and told this round is S3-only.
+     S4 is not offered in the class picker and cannot submit. */
   var S4_CLASSES = ["4A", "4B", "4C", "4D"];
-  var ELIGIBLE_CLASSES = S3_CLASSES.concat(S4_CLASSES);
+  var ROSTER_LOOKUP_CLASSES = S3_CLASSES.concat(S4_CLASSES);
   var BLOCK_META = {
     x1: { title: "X1 選修一", range: "1、4、7、10、13、16、19", firstRank: 1 },
     x2: { title: "X2 選修二", range: "2、5、8、11、14、17、20", firstRank: 2 },
@@ -37,33 +39,17 @@
 
   function $(id) { return document.getElementById(id); }
 
-  function isS4Class(code) {
-    return S4_CLASSES.indexOf(code) !== -1;
-  }
-
   function isEligibleClass(code) {
-    return ELIGIBLE_CLASSES.indexOf(code) !== -1;
+    return S3_CLASSES.indexOf(code) !== -1;
   }
 
   function classSelectOptions(selected) {
     var html = '<option value="">請選擇班別</option>';
-    html += '<optgroup label="中三（正式選科）">';
     S3_CLASSES.forEach(function (c) {
       html += '<option value="' + c + '"' + (selected === c ? " selected" : "") + ">" + c + "</option>";
     });
-    html += "</optgroup>";
-    html += '<optgroup label="中四（試用）">';
-    S4_CLASSES.forEach(function (c) {
-      html += '<option value="' + c + '"' + (selected === c ? " selected" : "") + ">" + c + "</option>";
-    });
-    html += "</optgroup>";
     return html;
   }
-
-  function trialBannerHtml() {
-    return '<p class="sc-trial-note">你而家以<strong>中四學生</strong>身份試用本系統。提交只作測試，唔會計入中三正式選科結果。</p>';
-  }
-
 
   function escapeHtml(s) {
     return String(s == null ? "" : s)
@@ -319,7 +305,7 @@
       .from("students")
       .select("id, class_code, class_no, chinese_name, english_name, email, academic_year")
       .eq("academic_year", ACADEMIC_YEAR)
-      .in("class_code", ELIGIBLE_CLASSES)
+      .in("class_code", ROSTER_LOOKUP_CLASSES)
       .order("class_code")
       .order("class_no");
     if (res.error) throw res.error;
@@ -404,7 +390,6 @@
           '<p class="sc-subtitle">請按 X1→X2→X3→X1… 的次序填上優次 1 至 23</p>' +
           '<p class="sc-year muted">' + escapeHtml(title) + " · " + escapeHtml(ACADEMIC_YEAR) + " 學年中三升中四</p>" +
           '<p class="sc-deadline" id="sc-deadline-msg">' + escapeHtml(status) + "</p>" +
-          (isS4Class(identity.classCode) ? trialBannerHtml() : "") +
           '<p class="sc-remind-note">提醒：修讀 3X（三個選修科）只限全級首 50 名同學。</p>' +
           '<p class="sc-info-hint">不認識某科？可按科目旁的「簡介」，或到上方「認識科目」頁，閱覽各科說明及教育局課程文件。開啟簡介不會清除已填的優次。</p>' +
         "</header>" +
@@ -425,7 +410,6 @@
         : "";
       box.innerHTML =
         '<section class="sc-card sc-id-card" aria-label="學生資料">' +
-          (isS4Class(identity.classCode) ? trialBannerHtml() : "") +
           how +
           '<p class="sc-id-line"><span class="sc-id-label">班別</span> ' + escapeHtml(identity.classCode) +
           '　<span class="sc-id-label">學號</span> ' + escapeHtml(identity.classNo) + "</p>" +
@@ -463,8 +447,7 @@
 
     box.innerHTML =
       '<section class="sc-card sc-id-card" aria-label="確認身分">' +
-        "<p>此表格現時開放予 <strong>2026-2027 學年中三</strong>學生作正式選科，以及<strong>中四學生試用</strong>。未能在名單上找到與你登入電郵相符的紀錄。若你是中三或中四學生，請選擇班別與學號，並確認姓名。</p>" +
-        (isS4Class(identity.classCode) ? trialBannerHtml() : "") +
+        "<p>此表格現時只開放予 <strong>2026-2027 學年中三</strong>學生作正式選科。未能在名單上找到與你登入電郵相符的紀錄。若你是中三學生，請選擇班別與學號，並確認姓名。</p>" +
         '<div class="sc-id-picks">' +
           '<label class="sc-field"><span>班別</span>' +
             '<select id="sc-class" aria-label="班別">' +
@@ -500,6 +483,10 @@
       confirmBtn.addEventListener("click", function () {
         var stu = findRosterStudent(identity.classCode, identity.classNo);
         if (!stu) return;
+        if (!isEligibleClass(identity.classCode)) {
+          renderNotEligible();
+          return;
+        }
         identity.chineseName = stu.chinese_name || "";
         identity.englishName = stu.english_name || "";
         identity.studentId = stu.id;
@@ -685,6 +672,10 @@
       if (errEl) { errEl.hidden = false; errEl.textContent = deadlineStatusText(roundRow, true); }
       return;
     }
+    if (!isEligibleClass(identity.classCode)) {
+      renderNotEligible();
+      return;
+    }
     var session = getSession();
     var email = sessionEmail(session);
     var client = getClient();
@@ -740,6 +731,10 @@
     await loadOwnSubmission(email);
     if (submission) {
       applySubmissionToForm();
+      if (!isEligibleClass(identity.classCode)) {
+        renderNotEligible();
+        return;
+      }
     } else {
       var matched = matchRosterByEmail(email);
       if (matched) {
@@ -769,8 +764,8 @@
           '<h2 class="sc-title">學生選科系統</h2>' +
         "</header>" +
         '<section class="sc-card">' +
-          "<p>此表格現時開放予 <strong>2026-2027 學年中三</strong>學生作正式選科，以及中四學生試用。</p>" +
-          "<p>你的班別不在是次選科或試用範圍。如有疑問，請聯絡班主任或學校行政。</p>" +
+          "<p>此表格現時只開放予 <strong>2026-2027 學年中三</strong>學生作正式選科。</p>" +
+          "<p>你的班別不在是次中三選科範圍。如有疑問，請聯絡班主任或學校行政。</p>" +
         "</section>" +
       "</div>";
   }
@@ -815,6 +810,7 @@
   function filteredRosterRows() {
     var f = staffFilter;
     return roster.filter(function (s) {
+      if (!isEligibleClass(s.class_code)) return false;
       if (f.classCode && s.class_code !== f.classCode) return false;
       var sub = subByStudent(s.class_code, s.class_no);
       if (f.status === "submitted" && !sub) return false;
@@ -830,6 +826,7 @@
     var counts = {};
     subjects.forEach(function (s) { counts[s.code] = 0; });
     staffSubs.forEach(function (sub) {
+      if (!isEligibleClass(sub.class_code)) return;
       var r = sub.ranks || {};
       subjects.forEach(function (s) {
         if (Number(r[s.code]) === 1) counts[s.code] += 1;
@@ -840,8 +837,9 @@
 
   function renderStaff() {
     if (!root) return;
-    var submittedN = staffSubs.length;
-    var totalN = roster.length;
+    var s3Roster = roster.filter(function (s) { return isEligibleClass(s.class_code); });
+    var submittedN = s3Roster.filter(function (s) { return !!subByStudent(s.class_code, s.class_no); }).length;
+    var totalN = s3Roster.length;
     var pendingN = Math.max(0, totalN - submittedN);
     var counts = firstChoiceCounts();
     var rows = filteredRosterRows();

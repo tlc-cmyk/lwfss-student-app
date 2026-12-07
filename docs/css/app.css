@@ -937,27 +937,6 @@ html[data-theme="dark"] .si-sample-note {
   .si-blocks { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
 }
 
-/* —— 中四試用提示 —— */
-.sc-trial-note {
-  margin: 12px auto 0;
-  max-width: 40rem;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: #FFFFFF;
-  color: #111522;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  border: 2px solid #111522;
-  border-left: 8px solid #536684;
-  text-align: left;
-  font-weight: 600;
-}
-html[data-theme="dark"] .sc-trial-note {
-  background: #FFFFFF;
-  color: #111522;
-  border-color: #111522;
-}
-
 /* —— 選科政策提醒 —— */
 .sc-remind-note {
   margin: 10px auto 0;
