@@ -79,9 +79,10 @@
       linksEmi: [
         { label: "教育局課程及評估指引（2018年更新，英文版）", url: "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/science-edu/Chem_C_and_A_Guide_updated_Eng_22082018.pdf" },
         { label: "教育局課程文件一覽（科學教育，英文版）", url: INDEX_EN.sci },
+        { label: "考評局樣本試題及參考答案（2032年及往後香港中學文憑考試適用，英文版）", url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/chem/CHEM-SQ-2032-E.pdf" },
       ],
       samplePapers: {
-        emi: { note: "考評局科目頁列有化學科英文版樣本試卷，但該官方英文 PDF 現時無法開啟（檔案不存在／找不到網頁）。此科暫未提供其他仍有效的官方英文版 DSE 模擬試卷／樣本試卷連結。" }
+        emi: { note: "考評局科目頁所列的化學科英文版樣本試卷 PDF 現時仍無法開啟（會轉到「找不到網頁」）。上方連結是考評局公布的英文版樣本試題及參考答案（2032年及往後適用），並非樣本試卷。" }
       }
     },
     chist: {
@@ -140,7 +141,7 @@
         { label: "教育局課程及評估指引（2015年11月更新，中文版）", url: "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/technology-edu/curriculum-doc/HMSC_CA_Guide_c_2015.pdf" },
         { label: "教育局課程文件一覽（科技教育，中文版）", url: INDEX.te },
       ],
-      samplePaperNote: "考評局健康管理與社會關懷科目頁面仍列有樣本試卷，但該官方 PDF 現時無法開啟（檔案不存在）。此科暫未找到其他仍有效的官方中文版 DSE 模擬試卷／樣本試卷連結。"
+      samplePaperNote: "考評局健康管理與社會關懷科目頁面仍列有中文版樣本試卷，但該官方 PDF 現時仍無法開啟（會轉到「找不到網頁」）。此科的「其他資源」亦未有可下載的官方中文版樣本試卷或樣本試題。"
     },
     bio: {
       officialName: "生物",
@@ -156,10 +157,11 @@
       linksEmi: [
         { label: "教育局課程及評估指引（2015年11月更新，英文版）", url: "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/science-edu/Bio_C_and_A_Guide_updated_e_20151126.pdf" },
         { label: "教育局課程文件一覽（科學教育，英文版）", url: INDEX_EN.sci },
+        { label: "考評局樣本試題及參考答案（2032年及往後香港中學文憑考試適用，英文版）", url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/bio/BIO-SQ-2032-E.pdf" },
       ],
       samplePapers: {
         cmi: { url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/bio/bio-sample-papers-c.pdf" },
-        emi: { note: "考評局科目頁列有生物科英文版樣本試卷，但該官方英文 PDF 現時無法開啟（檔案不存在／找不到網頁）。此科暫未提供其他仍有效的官方英文版 DSE 模擬試卷／樣本試卷連結。" }
+        emi: { note: "考評局科目頁所列的生物科英文版樣本試卷 PDF 現時仍無法開啟（會轉到「找不到網頁」）。上方連結是考評局公布的英文版樣本試題及參考答案（2032年及往後適用），並非樣本試卷。" }
       }
     },
     econ: {
