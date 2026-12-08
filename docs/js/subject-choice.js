@@ -361,6 +361,18 @@
       .map(function (s) { return s.class_no; });
   }
 
+
+  function isJointSchoolSubject(s) {
+    var code = s && s.code;
+    return code === "x3_music" || code === "x3_pe";
+  }
+
+  function subjectMarkerClass(s, prefix) {
+    if (s && s.is_apl) return " " + prefix + "-apl";
+    if (isJointSchoolSubject(s)) return " " + prefix + "-joint";
+    return "";
+  }
+
   function followsMathsLanguage(s) {
     return !!(s && s.code === "x3_m2");
   }
@@ -527,14 +539,14 @@
       '<p class="sc-notes">請按 X1→X2→X3→X1… 的次序填寫：X1 的第一志願是 1，然後 X2 填 2、X3 填 3，再回到 X1 填 4，如此類推直至 21，然後把餘下兩個 X3 科目填上 22 與 23。' +
       "1 為最優先，23 為最末。三組合共 23 科（X1 與 X2 各 7 科，X3 9 科），每個數字只可用一次。" +
       "企會財／BAFS、生物／Biology、經濟／Economics、物理／Physics 為中英文班對應科目；地理1 與 地理3 為同一科目不同組別。" +
-      "粉紅色科目為應用學習課程（ApL）。可按科目旁的「簡介」查看該科說明及教育局課程文件。</p>";
+      "粉紅色科目為應用學習課程（ApL）。綠色科目為聯校合辦課程。可按科目旁的「簡介」查看該科說明及教育局課程文件。</p>";
 
     var cols = ["x1", "x2", "x3"].map(function (block) {
       var meta = BLOCK_META[block];
       var rows = subjectsByBlock(block).map(function (s) {
         var val = ranks[s.code] == null || ranks[s.code] === "" ? "" : String(ranks[s.code]);
-        var aplClass = s.is_apl ? " sc-apl" : "";
-        return '<tr class="sc-row' + aplClass + '">' +
+        var markerClass = subjectMarkerClass(s, "sc");
+        return '<tr class="sc-row' + markerClass + '">' +
           '<th scope="row">' +
             '<div class="sc-subj-cell">' +
               '<label for="sc-rank-' + escapeHtml(s.code) + '">' +
@@ -851,7 +863,7 @@
     var firstHtml = ["x1", "x2", "x3"].map(function (block) {
       var meta = BLOCK_META[block];
       var items = subjectsByBlock(block).map(function (s) {
-        return '<li><span class="sc-subj-name' + (s.is_apl ? " sc-apl" : "") + '">' +
+        return '<li><span class="sc-subj-name' + subjectMarkerClass(s, "sc") + '">' +
           escapeHtml(s.display_name) + '</span><strong>' + (counts[s.code] || 0) + "</strong></li>";
       }).join("");
       return '<div class="sc-count-col sc-block-' + block + '">' +

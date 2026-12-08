@@ -9,6 +9,11 @@
   var subjects = [];
   var lastFocus = null;
 
+  function isJointSchoolSubject(s) {
+    var code = s && s.code;
+    return code === "x3_music" || code === "x3_pe";
+  }
+
   function $(id) { return document.getElementById(id); }
 
   function escapeHtml(s) {
@@ -203,14 +208,17 @@
     var blockLab = BLOCK_TITLE[subject.block] || (subject.block ? String(subject.block).toUpperCase() : "");
     var medium = mediumLabel(subject);
     var official = curr && curr.officialName ? curr.officialName : "";
-    var aplClass = (subject.is_apl || (curr && curr.isApl)) ? " si-apl" : "";
+    var apl = !!(subject.is_apl || (curr && curr.isApl));
+    var joint = !apl && isJointSchoolSubject(subject);
+    var aplClass = apl ? " si-apl" : (joint ? " si-joint" : "");
     var html = '<div class="si-sheet-inner' + aplClass + '">';
     html += '<p class="si-kicker">中四選修科目簡介 · ' + escapeHtml(ACADEMIC_YEAR) + " 學年選科</p>";
     html += '<h2 class="si-title" id="si-sheet-title">' + escapeHtml(subject.display_name || official || "") + "</h2>";
     html += '<p class="si-meta">';
     if (blockLab) html += '<span class="si-pill si-pill-block">' + escapeHtml(blockLab) + "</span>";
     if (medium) html += '<span class="si-pill">' + escapeHtml(medium) + "</span>";
-    if (subject.is_apl || (curr && curr.isApl)) html += '<span class="si-pill si-pill-apl">應用學習（ApL）</span>';
+    if (apl) html += '<span class="si-pill si-pill-apl">應用學習（ApL）</span>';
+    if (joint) html += '<span class="si-pill si-pill-joint">聯校合辦課程</span>';
     html += "</p>";
     if (followsMathsLanguage(subject)) {
       html += '<p class="si-m2-lang-note">必須與數學科必修部份相同語言</p>';
@@ -245,12 +253,14 @@
           ? '<p class="si-card-teaser">' + escapeHtml(curr.intro) + "</p>"
           : "";
         var apl = s.is_apl ? " si-apl" : "";
-        return '<li class="si-card' + apl + '">' +
+        var joint = (!s.is_apl && isJointSchoolSubject(s)) ? " si-joint" : "";
+        return '<li class="si-card' + apl + joint + '">' +
           '<button type="button" class="si-card-open" data-code="' + escapeHtml(s.code) + '">' +
             '<span class="si-card-name">' + escapeHtml(s.display_name) + "</span>" +
             mediumBadge(s) +
             mathsLangFollowNote(s) +
             (s.is_apl ? '<span class="si-pill si-pill-apl">ApL</span>' : "") +
+            (joint ? '<span class="si-pill si-pill-joint">聯校</span>' : "") +
           "</button>" +
           official +
           teaser +
@@ -275,7 +285,7 @@
         '<p class="si-lead">以下簡介根據教育局公布的課程及評估指引或應用學習課程資料撮寫，方便同學在填寫優次前認識各科。' +
           "點選科目名稱或「閱覽簡介及課程文件」可查看較完整說明及官方連結（於新分頁開啟）。" +
           "正在填表時亦可在選科表按科目旁的「簡介」，無需離開表格。</p>" +
-        '<p class="si-lead muted">企會財／BAFS、生物／Biology、經濟／Economics、物理／Physics 為同一課程的中英文班；地理1 與 地理3 為同一科目不同組別。粉紅色科目為應用學習課程（ApL）。</p>' +
+        '<p class="si-lead muted">企會財／BAFS、生物／Biology、經濟／Economics、物理／Physics 為同一課程的中英文班；地理1 與 地理3 為同一科目不同組別。粉紅色科目為應用學習課程（ApL）。綠色科目為聯校合辦課程。</p>' +
         '<div class="si-blocks">' + blocks + "</div>" +
       "</div>";
 
