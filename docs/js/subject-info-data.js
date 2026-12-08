@@ -80,9 +80,10 @@
         { label: "教育局課程及評估指引（2018年更新，英文版）", url: "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/science-edu/Chem_C_and_A_Guide_updated_Eng_22082018.pdf" },
         { label: "教育局課程文件一覽（科學教育，英文版）", url: INDEX_EN.sci },
         { label: "考評局樣本試題及參考答案（2032年及往後香港中學文憑考試適用，英文版）", url: "https://www.hkeaa.edu.hk/DocLibrary/HKDSE/Subject_Information/chem/CHEM-SQ-2032-E.pdf" },
+        { label: "考評局考生表現示例（Samples of Candidates' Performance）", url: "https://www.hkeaa.edu.hk/en/hkdse/hkdse_subj.html?A2&2&7_25" },
       ],
       samplePapers: {
-        emi: { note: "考評局科目頁所列的化學科英文版樣本試卷 PDF 現時仍無法開啟（會轉到「找不到網頁」）。上方連結是考評局公布的英文版樣本試題及參考答案（2032年及往後適用），並非樣本試卷。" }
+        emi: { note: "考評局科目頁所列的化學科英文版樣本試卷 PDF 現時仍無法開啟（會轉到「找不到網頁」）。上方「考生表現示例」是考評局公布的化學科英文版考生表現示例頁，並非樣本試卷。" }
       }
     },
     chist: {
