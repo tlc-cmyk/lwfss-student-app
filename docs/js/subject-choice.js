@@ -402,7 +402,6 @@
           '<p class="sc-subtitle">請按 X1→X2→X3→X1… 的次序填上優次 1 至 23</p>' +
           '<p class="sc-year muted">' + escapeHtml(title) + " · " + escapeHtml(ACADEMIC_YEAR) + " 學年中三升中四</p>" +
           '<p class="sc-deadline" id="sc-deadline-msg">' + escapeHtml(status) + "</p>" +
-          '<p class="sc-remind-note">提醒：修讀 3X（三個選修科）只限全級首 50 名同學。</p>' +
           '<p class="sc-info-hint">不認識某科？可按科目旁的「簡介」，或到上方「認識科目」頁，閱覽各科說明及教育局課程文件。開啟簡介不會清除已填的優次。</p>' +
         "</header>" +
         '<div id="sc-identity"></div>' +

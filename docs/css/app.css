@@ -948,26 +948,6 @@ html[data-theme="dark"] .si-sample-note {
   .si-blocks { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
 }
 
-/* —— 選科政策提醒 —— */
-.sc-remind-note {
-  margin: 10px auto 0;
-  max-width: 40rem;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: #536684;
-  color: #FFFFFF;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  border: 0;
-  font-weight: 800;
-}
-html[data-theme="dark"] .sc-remind-note {
-  background: #536684;
-  color: #FFFFFF;
-  border-color: transparent;
-}
-
 @media (max-width: 520px) {
-  .sc-remind-note { border-radius: 18px; }
   .gate { margin-top: 6vh; border-radius: 26px; }
 }
