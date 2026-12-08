@@ -74,6 +74,17 @@
     return { code: code, display_name: code, block: "", medium: "", is_apl: false };
   }
 
+  function staticCatalog() {
+    var list = dataBag().subjectsCatalog;
+    return Array.isArray(list) ? list.slice() : [];
+  }
+
+  function isSignedIn() {
+    var auth = window.SchoolAdminAuth;
+    var s = (auth && auth.getSession && auth.getSession()) || window.__schoolAdminSession || null;
+    return !!(s && s.role);
+  }
+
   async function ensureSubjects() {
     if (subjects.length) return subjects;
     var exposed = window.SchoolAdminSubjectChoice;
@@ -85,14 +96,22 @@
       }
     }
     var client = getClient();
-    if (!client) return subjects;
-    var res = await client
-      .from("subject_choice_subjects")
-      .select("code, academic_year, block, display_name, sort_order, is_apl, medium, pair_group")
-      .eq("academic_year", ACADEMIC_YEAR)
-      .order("sort_order", { ascending: true });
-    if (res.error) throw res.error;
-    subjects = res.data || [];
+    // Guests (public #subjects link) cannot read the table under RLS; use the static copy.
+    if (client && isSignedIn()) {
+      try {
+        var res = await client
+          .from("subject_choice_subjects")
+          .select("code, academic_year, block, display_name, sort_order, is_apl, medium, pair_group")
+          .eq("academic_year", ACADEMIC_YEAR)
+          .order("block", { ascending: true })
+          .order("sort_order", { ascending: true });
+        if (!res.error && res.data && res.data.length) {
+          subjects = res.data;
+          return subjects;
+        }
+      } catch (e) { /* fall back to static catalog */ }
+    }
+    subjects = staticCatalog();
     return subjects;
   }
 

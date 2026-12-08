@@ -15,6 +15,16 @@
           document.documentElement.setAttribute("data-theme", "dark");
         }
       } catch (e) {}
+      // Public 認識科目 link (#subjects / #認識科目): show the app shell straight away,
+      // before auth.js decides whether anyone is signed in (avoids a login-card flash).
+      try {
+        var h = String(location.hash || "").replace(/^#/, "");
+        try { h = decodeURIComponent(h); } catch (e2) {}
+        h = h.trim().toLowerCase();
+        if (h === "subjects" || h === "認識科目") {
+          document.documentElement.setAttribute("data-public-subjects", "1");
+        }
+      } catch (e3) {}
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,6 +42,10 @@
     <div class="err" id="gate-err" aria-live="polite"></div>
     <button type="button" id="supabase-login" class="btn supabase-login" disabled>正在準備登入…</button>
     <p>請使用學校 Google 帳戶（@g.lwfss.edu.hk）登入。中三同學可在此為中四選科填寫優次。</p>
+    <div class="gate-public">
+      <a id="gate-subjects-link" class="gate-subjects-link" href="#subjects">先睇認識科目（唔使登入）</a>
+      <p class="gate-public-note">中四選修科目簡介及教育局課程文件，毋須登入即可瀏覽。</p>
+    </div>
   </div>
 
   <div id="app" class="hidden">
@@ -65,6 +79,31 @@
       </section>
     </main>
   </div>
+  <script>
+    // Public 認識科目 view: preselect the 認識科目 tab/panel so the 選科 panel never flashes.
+    (function () {
+      if (document.documentElement.getAttribute("data-public-subjects") !== "1") return;
+      function pick(id, on) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (el.getAttribute("role") === "tab") {
+          el.classList.toggle("active", on);
+          el.setAttribute("aria-selected", on ? "true" : "false");
+          return;
+        }
+        el.classList.toggle("hidden", !on);
+        if (on) el.removeAttribute("hidden"); else el.setAttribute("hidden", "hidden");
+      }
+      pick("panel-subject-choice", false);
+      pick("tab-subject-choice", false);
+      pick("panel-subject-info", true);
+      pick("tab-subject-info", true);
+      var who = document.getElementById("app-who");
+      if (who) who.innerHTML = '<span class="role-badge guest">訪客</span>';
+      var so = document.getElementById("sign-out");
+      if (so) { so.textContent = "登入"; so.title = "登入"; }
+    })();
+  </script>
 
   <div id="si-overlay" class="si-overlay hidden" hidden aria-hidden="true">
     <div class="si-dialog" role="dialog" aria-modal="true" aria-labelledby="si-sheet-title">

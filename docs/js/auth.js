@@ -81,7 +81,14 @@
       .replace(/"/g, "&quot;");
   }
 
+  function publicSubjectsViewActive() {
+    return document.documentElement.getAttribute("data-public-subjects") === "1";
+  }
+
   function showGate(message) {
+    // Public #subjects view (guest): keep the app shell visible unless the user is
+    // being told they may not sign in with that account.
+    if (publicSubjectsViewActive() && !message && !publishedEmail) return;
     var gate = $("gate");
     var app = $("app");
     if (gate) gate.classList.remove("hidden");
@@ -421,6 +428,13 @@
     if (!btn || btn.dataset.bound === "1") return;
     btn.dataset.bound = "1";
     btn.addEventListener("click", function () {
+      // Guest header button is labelled 登入: go back to the login card.
+      if (publicSubjectsViewActive() && !window.__schoolAdminSession) {
+        try {
+          document.dispatchEvent(new CustomEvent("lwfss:guest-login"));
+        } catch (e) { /* ignore */ }
+        return;
+      }
       clearEmergency();
       publishedEmail = "";
       var done = function () { location.reload(); };

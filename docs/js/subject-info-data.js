@@ -378,10 +378,52 @@
     x3_apl_mkt_ai: "apl_mkt_ai"
   };
 
+  /* Static copy of subject_choice_subjects (academic_year 2026-2027), used as a
+     fallback for the public 認識科目 page when nobody is signed in (anon cannot
+     read the table under RLS), when Supabase is unavailable, or when the query fails. */
+  function catalogRow(code, block, displayName, sortOrder, medium, pairGroup, isApl) {
+    return {
+      code: code,
+      academic_year: "2026-2027",
+      block: block,
+      display_name: displayName,
+      sort_order: sortOrder,
+      is_apl: !!isApl,
+      medium: medium,
+      pair_group: pairGroup || null
+    };
+  }
+  var SUBJECTS_CATALOG = [
+    catalogRow("x1_bafs_cmi", "x1", "企會財", 1, "cmi", "bafs"),
+    catalogRow("x1_bafs", "x1", "BAFS", 2, "emi", "bafs"),
+    catalogRow("x1_chem", "x1", "Chemistry", 3, "emi"),
+    catalogRow("x1_chist", "x1", "中國歷史", 4, "cmi"),
+    catalogRow("x1_geog", "x1", "地理1", 5, "cmi", "geog"),
+    catalogRow("x1_ict", "x1", "資訊及通訊科技", 6, "cmi"),
+    catalogRow("x1_hmsc", "x1", "健康管理與社會關懷", 7, "cmi"),
+    catalogRow("x2_bio", "x2", "生物", 1, "cmi", "bio"),
+    catalogRow("x2_econ", "x2", "經濟", 2, "cmi", "econ"),
+    catalogRow("x2_econ_emi", "x2", "Economics", 3, "emi", "econ"),
+    catalogRow("x2_hist", "x2", "歷史", 4, "cmi"),
+    catalogRow("x2_phy", "x2", "Physics", 5, "emi", "phy"),
+    catalogRow("x2_th", "x2", "旅遊與款待", 6, "cmi"),
+    catalogRow("x2_va", "x2", "視覺藝術", 7, "cmi"),
+    catalogRow("x3_bio", "x3", "Biology", 1, "emi", "bio"),
+    catalogRow("x3_phy", "x3", "物理", 2, "cmi", "phy"),
+    catalogRow("x3_geog", "x3", "地理3", 3, "cmi", "geog"),
+    catalogRow("x3_m2", "x3", "數學延伸單元2 (M2)", 4, "emi"),
+    catalogRow("x3_apl_eng", "x3", "服務業專業英語(ApL)", 5, "emi", null, true),
+    catalogRow("x3_apl_cmed", "x3", "中醫藥學基礎(ApL)", 6, "cmi", null, true),
+    catalogRow("x3_apl_mkt_ai", "x3", "意見領袖市場學與生成式人工智能(APL)", 7, "cmi", null, true),
+    catalogRow("x3_music", "x3", "音樂（聯校合辦課程）", 8, "cmi"),
+    catalogRow("x3_pe", "x3", "體育（聯校合辦課程）", 9, "cmi")
+  ];
+
   window.LWFSS_SUBJECT_INFO_DATA = {
     curricula: CURRICULA,
     codeToCurriculum: CODE_TO_CURRICULUM,
     indexes: INDEX,
-    indexesEn: INDEX_EN
+    indexesEn: INDEX_EN,
+    subjectsCatalog: SUBJECTS_CATALOG
   };
 })();
