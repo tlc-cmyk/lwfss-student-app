@@ -24,32 +24,34 @@
 </head>
 <body>
   <div id="gate" class="gate">
-    <section class="gate-visual" aria-hidden="true">
-      <canvas id="login-bg-canvas" class="gate-canvas"></canvas>
-      <div class="gate-visual-inner">
-        <header class="gate-visual-brand">
-          <span class="gate-visual-mark" aria-hidden="true"></span>
-          <div class="gate-visual-brand-text">
-            <p class="gate-visual-school">世界龍岡學校劉皇發中學</p>
-            <p class="gate-visual-app">學生app</p>
-          </div>
-        </header>
-        <div class="gate-visual-copy">
-          <h2 class="gate-visual-headline">為中四選科<br />從認識開始</h2>
-          <p class="gate-visual-desc">中三同學可在此認識高中科目，並為中四選科填寫優次。</p>
-        </div>
-      </div>
-    </section>
+    <!-- CSS glass-column fallback when WebGL unavailable (not solid #111522) -->
+    <div class="gate-fallback" aria-hidden="true"></div>
+    <canvas id="login-bg-canvas" class="gate-canvas" aria-hidden="true"></canvas>
 
-    <section class="gate-panel">
-      <div class="gate-panel-inner">
-        <h1 class="gate-panel-title">登入學生app</h1>
-        <p class="gate-panel-lead">請使用學校 Google 帳戶登入，以使用選科同認識科目功能。</p>
-        <div class="err" id="gate-err" aria-live="polite"></div>
-        <button type="button" id="supabase-login" class="btn supabase-login" disabled>正在準備登入…</button>
-        <p class="gate-panel-hint">學校帳戶：@g.lwfss.edu.hk</p>
+    <div class="gate-content">
+      <header class="gate-brand">
+        <span class="gate-brand-mark" aria-hidden="true"></span>
+        <div class="gate-brand-text">
+          <p class="gate-brand-school">世界龍岡學校劉皇發中學</p>
+          <p class="gate-brand-app">學生app</p>
+        </div>
+      </header>
+
+      <div class="gate-hero">
+        <h2 class="gate-headline">為中四選科<br />從認識開始</h2>
+        <p class="gate-desc">中三同學可在此認識高中科目，並為中四選科填寫優次。</p>
       </div>
-    </section>
+
+      <section class="gate-panel">
+        <div class="gate-panel-inner">
+          <h1 class="gate-panel-title">登入學生app</h1>
+          <p class="gate-panel-lead">請使用學校 Google 帳戶登入，以使用選科同認識科目功能。</p>
+          <div class="err" id="gate-err" aria-live="polite"></div>
+          <button type="button" id="supabase-login" class="btn supabase-login" disabled>正在準備登入…</button>
+          <p class="gate-panel-hint">學校帳戶：@g.lwfss.edu.hk</p>
+        </div>
+      </section>
+    </div>
   </div>
 
   <div id="app" class="hidden">

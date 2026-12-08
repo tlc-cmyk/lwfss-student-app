@@ -1,15 +1,17 @@
 /**
- * Login page WebGL fluid + glass-rod background.
+ * Login page WebGL fluid + glass-rod background (mobile-first full-bleed).
  * Palette: #111522 #1E263B #303D59 #536684 #98A9C4 #DCE3EF
- * Stops when #gate is hidden; solid fallback when WebGL unavailable.
+ * Stops when #gate is hidden.
+ * Fallback: CSS glass columns on .gate-fallback (not solid #111522 alone),
+ * plus optional 2D canvas paint if WebGL fails — concept still visible on phone.
  */
 (function () {
   "use strict";
 
   var TARGET_FPS = 30;
   var FRAME_MS = 1000 / TARGET_FPS;
-  var ROD_COUNT = 12;
-  var FALLBACK = "#111522";
+  var RODS_WIDE = 12;
+  var RODS_NARROW = 9;
 
   var canvas = null;
   var gl = null;
@@ -21,8 +23,10 @@
   var reducedMotion = false;
   var uTime = null;
   var uRes = null;
+  var uRods = null;
   var resizeObs = null;
   var mutObs = null;
+  var usedWebGL = false;
 
   var VERT = [
     "attribute vec2 a_pos;",
@@ -35,6 +39,7 @@
     "precision mediump float;",
     "uniform float u_time;",
     "uniform vec2 u_res;",
+    "uniform float u_rods;",
     "",
     "vec3 c0 = vec3(0.067, 0.082, 0.133);",
     "vec3 c1 = vec3(0.118, 0.149, 0.231);",
@@ -74,15 +79,15 @@
     "",
     "vec3 palette(float t){",
     "  t = clamp(t, 0.0, 1.0);",
-    "  if (t < 0.2) return mix(c0, c1, t / 0.2);",
-    "  if (t < 0.4) return mix(c1, c2, (t - 0.2) / 0.2);",
-    "  if (t < 0.6) return mix(c2, c3, (t - 0.4) / 0.2);",
-    "  if (t < 0.8) return mix(c3, c4, (t - 0.6) / 0.2);",
-    "  return mix(c4, c5, (t - 0.8) / 0.2);",
+    "  if (t < 0.18) return mix(c0, c1, t / 0.18);",
+    "  if (t < 0.38) return mix(c1, c2, (t - 0.18) / 0.20);",
+    "  if (t < 0.58) return mix(c2, c3, (t - 0.38) / 0.20);",
+    "  if (t < 0.78) return mix(c3, c4, (t - 0.58) / 0.20);",
+    "  return mix(c4, c5, (t - 0.78) / 0.22);",
     "}",
     "",
     "vec3 fluid(vec2 uv, float t){",
-    "  vec2 p = uv * vec2(1.8, 1.2);",
+    "  vec2 p = uv * vec2(1.9, 1.25);",
     "  float slow = t * 0.045;",
     "  vec2 q = vec2(",
     "    fbm(p + vec2(0.0, slow)),",
@@ -93,41 +98,49 @@
     "    fbm(p + 1.7 * q + vec2(8.3, 2.8) - slow * 0.27)",
     "  );",
     "  float n = fbm(p + 2.2 * r);",
-    "  float light = uv.x * 0.55 + uv.y * 0.45;",
-    "  float tone = clamp(n * 0.62 + light * 0.48 + 0.08, 0.0, 1.0);",
+    "  float light = uv.x * 0.58 + uv.y * 0.48;",
+    "  /* Stronger mid/high contrast so phone screens are not near-black */",
+    "  float tone = clamp(n * 0.78 + light * 0.58 + 0.18, 0.0, 1.0);",
+    "  tone = pow(tone, 0.82);",
     "  return palette(tone);",
     "}",
     "",
     "void main(){",
     "  vec2 uv = gl_FragCoord.xy / u_res;",
-    "  float aspect = u_res.x / max(u_res.y, 1.0);",
-    "  vec2 suv = uv;",
-    "  suv.x *= aspect;",
-    "",
-    "  float rods = " + String(ROD_COUNT) + ".0;",
+    "  float rods = max(u_rods, 6.0);",
     "  float band = floor(uv.x * rods);",
     "  float local = fract(uv.x * rods);",
     "  float rodSeed = hash(vec2(band * 17.13, 3.71));",
-    "  float xOff = (rodSeed - 0.5) * 0.085;",
-    "  vec2 sampleUv = uv + vec2(xOff, 0.0);",
+    "  /* Stronger independent horizontal sampling offset (refraction) */",
+    "  float xOff = (rodSeed - 0.5) * 0.20;",
+    "  float bulge = (local - 0.5) * 0.045;",
+    "  vec2 sampleUv = uv + vec2(xOff + bulge, 0.0);",
     "  sampleUv.x = clamp(sampleUv.x, 0.0, 1.0);",
     "",
     "  vec3 col = fluid(sampleUv, u_time);",
     "",
-    "  float edge = smoothstep(0.0, 0.06, local) * smoothstep(1.0, 0.94, local);",
+    "  float edgeL = smoothstep(0.0, 0.08, local);",
+    "  float edgeR = smoothstep(1.0, 0.92, local);",
+    "  float edge = edgeL * edgeR;",
     "  float ridge = 1.0 - abs(local * 2.0 - 1.0);",
-    "  ridge = pow(ridge, 2.2);",
-    "  float glassShade = mix(0.82, 1.08, ridge);",
-    "  float vGrad = mix(0.88, 1.06, uv.y);",
+    "  ridge = pow(ridge, 1.7);",
+    "  /* Clearer rod-to-gap contrast on small screens */",
+    "  float glassShade = mix(0.58, 1.32, ridge);",
+    "  float gap = 1.0 - smoothstep(0.0, 0.07, local) * smoothstep(1.0, 0.93, local);",
+    "  glassShade *= mix(1.0, 0.78, gap * 0.85);",
+    "  float vGrad = mix(0.82, 1.12, uv.y * 0.55 + uv.x * 0.45);",
     "  col *= glassShade * vGrad;",
-    "  col += vec3(0.04, 0.05, 0.07) * ridge * edge;",
-    "  float hi = smoothstep(0.92, 1.0, ridge) * 0.12;",
-    "  col += vec3(hi);",
+    "  col += vec3(0.07, 0.085, 0.11) * ridge * edge;",
+    "  float hi = smoothstep(0.72, 1.0, ridge) * 0.32;",
+    "  col += vec3(hi * 0.95, hi, hi * 1.05);",
+    "  /* Soft rim on the bright side of each rod */",
+    "  float rim = smoothstep(0.55, 0.95, local) * smoothstep(1.0, 0.88, local);",
+    "  col += vec3(0.08, 0.09, 0.12) * rim;",
     "",
-    "  float topLeft = (1.0 - smoothstep(0.0, 0.42, uv.x))",
-    "               * (1.0 - smoothstep(0.0, 0.28, 1.0 - uv.y));",
-    "  float bottomBand = 1.0 - smoothstep(0.0, 0.38, uv.y);",
-    "  float vignette = clamp(topLeft * 0.55 + bottomBand * 0.48, 0.0, 0.72);",
+    "  float topLeft = (1.0 - smoothstep(0.0, 0.48, uv.x))",
+    "               * (1.0 - smoothstep(0.0, 0.32, 1.0 - uv.y));",
+    "  float bottomBand = 1.0 - smoothstep(0.0, 0.42, uv.y);",
+    "  float vignette = clamp(topLeft * 0.42 + bottomBand * 0.36, 0.0, 0.55);",
     "  col = mix(col, c0, vignette);",
     "",
     "  gl_FragColor = vec4(col, 1.0);",
@@ -164,17 +177,24 @@
     return prog;
   }
 
+  function rodCountForWidth(cssW) {
+    return cssW < 700 ? RODS_NARROW : RODS_WIDE;
+  }
+
   function sizeCanvas() {
     if (!canvas || !gl) return;
     var parent = canvas.parentElement || canvas;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = Math.max(1, Math.floor(parent.clientWidth * dpr));
-    var h = Math.max(1, Math.floor(parent.clientHeight * dpr));
+    var cssW = Math.max(1, parent.clientWidth || window.innerWidth || 1);
+    var cssH = Math.max(1, parent.clientHeight || window.innerHeight || 1);
+    var w = Math.max(1, Math.floor(cssW * dpr));
+    var h = Math.max(1, Math.floor(cssH * dpr));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
       gl.viewport(0, 0, w, h);
     }
+    return cssW;
   }
 
   function draw(now) {
@@ -183,11 +203,12 @@
     if (now - lastDraw < FRAME_MS - 1) return;
     lastDraw = now;
 
-    sizeCanvas();
+    var cssW = sizeCanvas() || window.innerWidth || 390;
     var t = reducedMotion ? 0 : (now - startTime) * 0.001;
     gl.useProgram(program);
     gl.uniform1f(uTime, t);
     gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uRods, rodCountForWidth(cssW));
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
     if (reducedMotion) {
@@ -231,16 +252,96 @@
     program = null;
   }
 
-  function applyFallback() {
+  function markWebGL(on) {
+    var gate = document.getElementById("gate");
+    if (!gate) return;
+    if (on) gate.classList.add("gate--webgl");
+    else gate.classList.remove("gate--webgl");
+  }
+
+  /** 2D canvas paint: vertical ice rods + navy gradient (no WebGL). */
+  function paintFallback2D() {
     if (!canvas) return;
-    canvas.style.background = FALLBACK;
+    var parent = canvas.parentElement || canvas;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var cssW = Math.max(1, parent.clientWidth || window.innerWidth || 390);
+    var cssH = Math.max(1, parent.clientHeight || window.innerHeight || 844);
+    var w = Math.max(1, Math.floor(cssW * dpr));
+    var h = Math.max(1, Math.floor(cssH * dpr));
+    canvas.width = w;
+    canvas.height = h;
     var ctx = canvas.getContext("2d");
-    if (ctx) {
-      canvas.width = 2;
-      canvas.height = 2;
-      ctx.fillStyle = FALLBACK;
-      ctx.fillRect(0, 0, 2, 2);
+    if (!ctx) return;
+
+    var grad = ctx.createLinearGradient(0, h, w, 0);
+    grad.addColorStop(0, "#111522");
+    grad.addColorStop(0.3, "#1E263B");
+    grad.addColorStop(0.55, "#303D59");
+    grad.addColorStop(0.78, "#536684");
+    grad.addColorStop(1, "#98A9C4");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    var rods = rodCountForWidth(cssW);
+    var rodW = w / rods;
+    for (var i = 0; i < rods; i++) {
+      var x = i * rodW;
+      var shade = ctx.createLinearGradient(x, 0, x + rodW, 0);
+      shade.addColorStop(0, "rgba(17,21,34,0.75)");
+      shade.addColorStop(0.12, "rgba(30,38,59,0.35)");
+      shade.addColorStop(0.35, "rgba(152,169,196,0.42)");
+      shade.addColorStop(0.5, "rgba(220,227,239,0.55)");
+      shade.addColorStop(0.68, "rgba(152,169,196,0.35)");
+      shade.addColorStop(0.88, "rgba(48,61,89,0.4)");
+      shade.addColorStop(1, "rgba(17,21,34,0.7)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(x, 0, rodW + 1, h);
+
+      var hiX = x + rodW * 0.55;
+      var hi = ctx.createLinearGradient(hiX, 0, hiX + rodW * 0.18, 0);
+      hi.addColorStop(0, "rgba(220,227,239,0)");
+      hi.addColorStop(0.45, "rgba(220,227,239,0.45)");
+      hi.addColorStop(1, "rgba(220,227,239,0)");
+      ctx.fillStyle = hi;
+      ctx.fillRect(hiX, 0, Math.max(3, rodW * 0.2), h);
     }
+
+    var vig = ctx.createRadialGradient(w * 0.88, h * 0.06, 0, w * 0.45, h * 0.55, w * 1.05);
+    vig.addColorStop(0, "rgba(220,227,239,0.28)");
+    vig.addColorStop(0.5, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(17,21,34,0.4)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+
+    canvas.style.opacity = "1";
+  }
+
+  function applyFallback() {
+    markWebGL(false);
+    // If a WebGL context already exists, release it so 2D can take over.
+    if (gl) {
+      try {
+        var ext = gl.getExtension("WEBGL_lose_context");
+        if (ext) ext.loseContext();
+      } catch (e) {}
+      gl = null;
+      program = null;
+    }
+    // Recreate canvas node if context type is locked after a failed WebGL attempt.
+    if (canvas) {
+      try {
+        var probe = canvas.getContext("2d");
+        if (!probe) {
+          var fresh = canvas.cloneNode(false);
+          fresh.removeAttribute("width");
+          fresh.removeAttribute("height");
+          canvas.parentNode.replaceChild(fresh, canvas);
+          canvas = fresh;
+        }
+      } catch (e) {}
+    }
+    paintFallback2D();
+    // CSS .gate-fallback stays visible underneath as concept backup.
   }
 
   function gateVisible() {
@@ -250,7 +351,8 @@
 
   function syncWithGate() {
     if (gateVisible()) {
-      if (gl && program) start();
+      if (usedWebGL && gl && program) start();
+      else if (!usedWebGL) paintFallback2D();
     } else {
       stop();
     }
@@ -296,6 +398,9 @@
     gl.useProgram(program);
     uTime = gl.getUniformLocation(program, "u_time");
     uRes = gl.getUniformLocation(program, "u_res");
+    uRods = gl.getUniformLocation(program, "u_rods");
+    usedWebGL = true;
+    markWebGL(true);
     return true;
   }
 
@@ -313,7 +418,12 @@
     }
 
     var ok = initWebGL();
-    if (!ok) return;
+    if (!ok) {
+      window.addEventListener("resize", function () {
+        if (gateVisible()) paintFallback2D();
+      });
+      return;
+    }
 
     sizeCanvas();
     if (typeof ResizeObserver !== "undefined") {
