@@ -144,6 +144,23 @@
     var email = (baseSession.email || "").toLowerCase();
     var finish = function (role, staffRow, errMsg) {
       if (staffLookupInflight === email) staffLookupInflight = "";
+      // Other teaching staff may not enter the student app. Students and
+      // tlc@g.lwfss.edu.hk may. Subject-choice rows are already limited by RLS
+      // to the owner and TLC; this stops other staff from signing in here.
+      if (role === "staff" && email !== "tlc@g.lwfss.edu.hk") {
+        publishedEmail = "";
+        gateMessage = "其他教職員不能登入學生app。學生選科資料只限 tlc@g.lwfss.edu.hk 查看及管理。";
+        if (client) {
+          client.auth.signOut().catch(function () { /* ignore */ });
+        }
+        if (publicSubjectsViewActive()) {
+          window.__schoolAdminSession = null;
+          document.documentElement.removeAttribute("data-app-role");
+          return;
+        }
+        showGate(gateMessage);
+        return;
+      }
       baseSession.role = role;
       baseSession.staff = staffRow || null;
       if (errMsg) baseSession.roleLookupError = errMsg;
