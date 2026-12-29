@@ -389,6 +389,71 @@
     return '<span class="sc-m2-lang-note">必須與數學科必修部份相同語言</span>';
   }
 
+  /* —— 公布的選修結果（只顯示登入學生自己的結果；RLS 只在已公布時回傳本人那一行） —— */
+  var ownResult = { checked: false, published: false, row: null };
+
+  async function loadOwnResult() {
+    ownResult = { checked: false, published: false, row: null };
+    var client = getClient();
+    if (!client) return;
+    try {
+      var pub = await client
+        .from("subject_choice_result_publications")
+        .select("published")
+        .eq("academic_year", ACADEMIC_YEAR)
+        .maybeSingle();
+      if (pub.error) throw pub.error;
+      ownResult.published = !!(pub.data && pub.data.published);
+      if (ownResult.published) {
+        var res = await client
+          .from("subject_choice_results")
+          .select("class_code, class_no, x1_code, x2_code, x3_code")
+          .eq("academic_year", ACADEMIC_YEAR);
+        if (res.error) throw res.error;
+        // A student gets at most one row. More than one means a manager account: do not present it as "your" result.
+        ownResult.row = (res.data && res.data.length === 1) ? res.data[0] : null;
+      }
+      ownResult.checked = true;
+    } catch (e) {
+      // Result tables unavailable: show nothing rather than a misleading status.
+      ownResult = { checked: false, published: false, row: null };
+    }
+  }
+
+  function resultSubjectHtml(code) {
+    if (!code) return '<span class="muted">—</span>';
+    var name = code;
+    var subj = null;
+    for (var i = 0; i < subjects.length; i++) {
+      if (subjects[i].code === code) { subj = subjects[i]; break; }
+    }
+    if (subj) name = subj.display_name;
+    return '<span class="sc-subj-name' + subjectMarkerClass(subj, "sc") + '">' + escapeHtml(name) + "</span>";
+  }
+
+  function ownResultHtml() {
+    if (!ownResult.checked || isStaffSession()) return "";
+    var body;
+    if (!ownResult.published) {
+      body = '<p class="sc-result-status">選修結果尚未公布。</p>';
+    } else {
+      var r = ownResult.row;
+      if (!r || (!r.x1_code && !r.x2_code && !r.x3_code)) {
+        body = '<p class="sc-result-status">尚未有你的選修結果。如有疑問，請聯絡班主任。</p>';
+      } else {
+        body =
+          '<dl class="sc-result-list">' +
+            "<div><dt>選修一</dt><dd>" + resultSubjectHtml(r.x1_code) + "</dd></div>" +
+            "<div><dt>選修二</dt><dd>" + resultSubjectHtml(r.x2_code) + "</dd></div>" +
+            "<div><dt>選修三</dt><dd>" + resultSubjectHtml(r.x3_code) + "</dd></div>" +
+          "</dl>" +
+          '<p class="sc-hint sc-result-note">以上是學校公布的中四選修結果，只顯示你本人的結果。</p>';
+      }
+    }
+    return '<section class="sc-card sc-result" aria-label="我的選修結果">' +
+      '<h3 class="sc-result-title">我的選修結果</h3>' + body + "</section>";
+  }
+
   function renderStudentShell() {
     if (!root) return;
     var open = isRoundOpen(roundRow);
@@ -404,6 +469,7 @@
           '<p class="sc-deadline" id="sc-deadline-msg">' + escapeHtml(status) + "</p>" +
           '<p class="sc-info-hint">不認識某科？可按科目旁的「簡介」，或到上方「認識科目」頁，閱覽各科說明及教育局課程文件。開啟簡介不會清除已填的優次。</p>' +
         "</header>" +
+        ownResultHtml() +
         '<div id="sc-identity"></div>' +
         '<div id="sc-form-body" hidden></div>' +
       "</div>";
@@ -740,6 +806,7 @@
     await loadRoster();
     var email = sessionEmail(getSession());
     await loadOwnSubmission(email);
+    await loadOwnResult();
     if (submission) {
       applySubmissionToForm();
       if (!isEligibleClass(identity.classCode)) {

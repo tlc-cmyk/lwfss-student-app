@@ -1004,3 +1004,21 @@ html[data-theme="dark"] .si-sample-note {
 html[data-public-subjects="1"] #gate { display: none !important; }
 html[data-public-subjects="1"] #app.hidden { display: block !important; }
 html[data-public-subjects="1"] body { background: var(--bg) !important; }
+
+/* 我的選修結果 */
+.sc-result { border-color: #536684; }
+.sc-result-title { margin: 0 0 10px; color: #1E263B; }
+.sc-result-status { margin: 0; font-weight: 700; color: #303D59; }
+.sc-result-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.sc-result-list > div { background: #DCE3EF; border: 1px solid #98A9C4; border-radius: 12px; padding: 10px 12px; }
+.sc-result-list dt { font-size: 0.78rem; font-weight: 800; color: #536684; margin: 0 0 4px; }
+.sc-result-list dd { margin: 0; font-weight: 700; color: #111522; word-break: break-word; }
+.sc-result-note { margin: 10px 0 0; }
+@media (max-width: 560px) {
+  .sc-result-list { grid-template-columns: 1fr; }
+}
+html[data-theme="dark"] .sc-result-title { color: #DCE3EF; }
+html[data-theme="dark"] .sc-result-status { color: #DCE3EF; }
+html[data-theme="dark"] .sc-result-list > div { background: #1E263B; border-color: #536684; }
+html[data-theme="dark"] .sc-result-list dt { color: #98A9C4; }
+html[data-theme="dark"] .sc-result-list dd { color: #DCE3EF; }
